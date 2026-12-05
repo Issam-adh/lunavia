@@ -1,31 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TravelStore, RevealDirective } from './store';
 import { IconComponent } from './icon';
-@Component({selector:'app-umrah-feature',standalone:true,imports:[RouterLink,IconComponent,RevealDirective],template:`
- <section class="umrah-feature" id="omra">
-  <div class="umrah-pattern" aria-hidden="true"></div>
-  <div class="container umrah-feature-grid">
-   <div class="umrah-copy" reveal>
-    <p class="eyebrow">{{s.text('OMRA · UN VOYAGE DE FOI','العمرة · رحلة إيمان')}}</p>
-    <h2>{{s.text('Un voyage vers','رحلة نحو')}}<br><em>{{s.text('l’essentiel.','جوهر الإيمان.')}}</em></h2>
-    <p>{{s.text('Il est des voyages qui se vivent aussi à l’intérieur. À La Mecque, l’Omra est un temps de dévotion et de recueillement.','بعض الرحلات نعيشها في أعماقنا أيضاً. العمرة في مكة المكرمة وقت للعبادة والخشوع.')}}</p>
-    <p>{{s.text('Dates, hébergement, vols et transferts : découvrez les points à préciser avec Lunavia pour préparer votre séjour.','المواعيد والإقامة والرحلات الجوية والتنقلات: اكتشف ما تناقشه مع لونافيا للتحضير لإقامتك.')}}</p>
-    <div class="umrah-feature-points"><span><app-icon name="moon"/>{{s.text('Préparer son séjour','إعداد إقامتك')}}</span><span><app-icon name="compass"/>{{s.text('Découvrir les rites','اكتشاف المناسك')}}</span></div>
-    <div class="umrah-feature-actions"><a class="button button-gold" routerLink="/omra">{{s.text('Préparer mon Omra','التحضير لعمرتي')}}</a><a class="umrah-secondary" routerLink="/contact" [queryParams]="{service:s.text('Omra','العمرة')}">{{s.text('Parlons de votre projet','لنتحدث عن رحلتك')}}</a></div>
-   </div>
-   <div class="umrah-image-composition" reveal>
-    <span class="umrah-arch-outline" aria-hidden="true"></span>
-    <div class="umrah-arch-image"><img src="/images/umrah.jpg" [alt]="s.text('La Kaaba illuminée à la mosquée al-Haram, à La Mecque','الكعبة المشرفة في المسجد الحرام بمكة المكرمة')" loading="lazy" width="1600" height="2844"></div>
-    <span class="umrah-image-inscription" lang="ar">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ</span>
-    <div class="umrah-location-card"><span class="location-card-symbol"><app-icon name="kaaba"/></span><span><small>{{s.text('LA MECQUE · ARABIE SAOUDITE','مكة المكرمة · السعودية')}}</small><strong>{{s.text('L’intention d’un beau départ.','بداية بنية صادقة.')}}</strong></span></div>
-   </div>
-  </div>
- </section>
-`})
-export class UmrahFeatureComponent {s=inject(TravelStore);}
-@Component({standalone:true,imports:[RouterLink,IconComponent,RevealDirective],templateUrl:'./umrah.html'})
-export class UmrahPageComponent {
+@Component({selector:'app-umrah-guide',standalone:true,imports:[IconComponent,RevealDirective],templateUrl:'./umrah.html'})
+export class UmrahGuideComponent {
  s=inject(TravelStore);active=signal(0);
  rites=[
   {fr:'L’ihram',ar:'الإحرام',label:'L’intention',labelAr:'النية',icon:'moon',desc:'L’intention d’entrer dans les rites et l’état de sacralisation qui marque le début de l’Omra.',descAr:'نية الدخول في المناسك وحالة الإحرام التي تبدأ بها العمرة.'},

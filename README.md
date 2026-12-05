@@ -17,6 +17,12 @@ Open http://127.0.0.1:4200 for the site and http://127.0.0.1:4200/admin for the 
 
 Select a section and language. Search for the current wording, edit it, and select **Enregistrer le brouillon** to save privately. **Publier les textes** makes both language versions visible on the next page load. Shared phrases appear consistently wherever the same bilingual pair is used. Updates from two editor tabs are checked against the saved revision.
 
+## Updating the client presentation
+
+In `/admin`, select **Offres et tarifs** to change the example Tunisian-dinar prices and package descriptions. Under **Horaires de l’agence** replace the example opening hours. Update each language and publish. The notes identifying the demonstration prices can be found by searching for **démonstration** or **Exemples de forfaits**. Booking and cancellation copy is under **Informations pratiques**. Use **Instagram de l’agence** to set the verified profile address.
+
+The **Avis, photos et vidéos des voyageurs** panel lets you moderate star ratings, show or hide a contribution, and publish an authorized JPEG, PNG, WebP, MP4 or WebM up to 12 MiB with French and Arabic captions. New reviews are private until approved. Only authorized site visitors can access the private publication, including through the downloadable QR code. The source archive includes destination photography and application code. Reviews, accounts, drafts and traveler uploads are stored separately on the running site.
+
 ## Development and private deployment
 
 ```sh
@@ -25,7 +31,7 @@ npm test
 npm run build
 ```
 
-`npm start` serves the complete local application and editor. `npm run start:angular` starts Angular’s frontend development server. The production build puts the Angular routes, local media, editor templates and API in a Worker at `dist/server/index.js`. Keep the existing Sites project identity and owner-only audience. The `DB` binding uses the migration under `drizzle/`. Set `LUNAVIA_ADMIN_USER` and the secret `LUNAVIA_ADMIN_PASSWORD` in Sites for initial provisioning. Subsequent credential changes take place in the authenticated editor. A hosted admin session also requires the private site’s authenticated identity.
+`npm start` serves the complete local application and editor. `npm run start:angular` starts Angular’s frontend development server. The production build puts the Angular routes, local media, editor templates and API in a Worker at `dist/server/index.js`. Keep the existing Sites project identity and owner-only audience. The `DB` binding uses the migrations under `drizzle/`. Set `LUNAVIA_ADMIN_USER` and the secret `LUNAVIA_ADMIN_PASSWORD` in Sites for initial provisioning. Subsequent credential changes take place in the authenticated editor. A hosted admin session also requires the private site’s authenticated identity.
 
 The globe uses locally bundled Natural Earth coastlines and respects the existing pause, reduced-motion and off-screen controls.
 
@@ -45,11 +51,11 @@ The agency name, address, services, two phone numbers and email were taken from 
 
 The contact-page and footer directions links use the exact Google Maps listing supplied by the agency: https://maps.app.goo.gl/SWYfZvRjhtC3eXrCA?g_st=ac. The location URL is defined once as `agencyMaps` in `src/app/store.ts`.
 
-The form lets visitors choose WhatsApp or email first, validates and prepares an inquiry, then offers `mailto:` and WhatsApp links. Visitors review and send from their own application. The server stores editor accounts and website copy. Visitors complete their inquiries in their own email or WhatsApp app. Form content stays in page memory; language and favorites are stored only in the visitor's local browser.
+The form lets visitors choose WhatsApp or email first, validates and prepares an inquiry, then offers `mailto:` and WhatsApp links. Visitors review and send from their own application. The server stores editor accounts, website copy, traveler reviews and gallery captions in D1. Approved media files use the private BUCKET binding. The local adapter keeps media in the same development data directory as the database. Visitors complete their inquiries in their own email or WhatsApp app. Form content stays in page memory; language and favorites are stored only in the visitor's local browser.
 
 The official gold globe-and-aircraft logo was retrieved from Lunavia’s public Facebook profile photo. The original image bytes are unchanged; CSS frames its mark and wordmark into a responsive header treatment. The WhatsApp shortcut uses the agency's listed primary phone number; the agency should confirm it is WhatsApp-enabled before a public launch.
 
 ## Assets
 
-Photos are bundled locally. Sources and creators are in `public/images/credits.json`. Photography is used under the Unsplash and Pexels licenses. Typefaces are Cormorant Garamond, DM Sans and Noto Sans Arabic from Google Fonts, with local font files. Font licenses are included in `public/fonts/`.
+Photos are bundled locally. Sources and creators are in `public/images/credits.json`. The original photography uses the Unsplash and Pexels licenses. The regional guide adds five photographs from Wikimedia Commons. Its credits include the creator, individual source, reuse license and conversion notes. Typefaces are Cormorant Garamond, DM Sans and Noto Sans Arabic from Google Fonts, with local font files. Font licenses are included in `public/fonts/`.
 

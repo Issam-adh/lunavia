@@ -4,6 +4,7 @@ import {mkdirSync,existsSync,readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {database} from '../server/sqlite.mjs';
+import {mediaBucket} from '../server/local-bucket.mjs';
 
 if(!existsSync('dist/server/index.js')){
  const npm=process.env.npm_execpath;
@@ -16,7 +17,7 @@ const {default:site}=await import('data:text/javascript;base64,'+code.toString('
 const managed=process.argv.includes('--preview')&&process.env.SITES_MANAGED_LINUX_CONTAINER==='1';
 const data=resolve(process.env.LUNAVIA_PREVIEW_DATA||'.lunavia-local');mkdirSync(data,{recursive:true});
 const db=database(join(data,'content.sqlite')), isNew=!db.prepare('SELECT id FROM lunavia_admin WHERE id=1').first();
-const env={DB:db,LUNAVIA_ADMIN_USER:process.env.LUNAVIA_ADMIN_USER||'lunavia-admin',LUNAVIA_ADMIN_PASSWORD:process.env.LUNAVIA_ADMIN_PASSWORD||randomBytes(18).toString('base64url')};
+const env={DB:db,BUCKET:mediaBucket(join(data,'media')),LUNAVIA_ADMIN_USER:process.env.LUNAVIA_ADMIN_USER||'lunavia-admin',LUNAVIA_ADMIN_PASSWORD:process.env.LUNAVIA_ADMIN_PASSWORD||randomBytes(18).toString('base64url')};
 const at=process.argv.indexOf('--port'),port=Number(process.env.PORT||(at>=0?process.argv[at+1]:4200));
 const server=http.createServer(async(req,res)=>{
  try{

@@ -1,0 +1,9 @@
+<div class="container finder-container" id="recherche">
+ <form class="journey-search" ngNativeValidate #searchForm (ngSubmit)="submit(searchForm)" [attr.aria-label]="s.text('Rechercher un voyage','ابحث عن رحلة')">
+  <label class="where"><span><app-icon name="pin"/>{{s.text('Destination','الوجهة')}}</span><input type="search" name="destination" [(ngModel)]="destination" maxlength="100" list="trip-hints" [placeholder]="s.text('Où souhaitez-vous partir ?','إلى أين تريد السفر؟')"><datalist id="trip-hints">@for(t of s.trips;track t.slug){<option [value]="s.text(t.name,t.nameAr)"></option>}</datalist></label>
+  <label><span><app-icon name="calendar"/>{{s.text('Départ','المغادرة')}}</span><input type="date" name="start" [(ngModel)]="start" [min]="minDate" [required]="!!end"></label>
+  <label><span><app-icon name="calendar"/>{{s.text('Retour','العودة')}}</span><input type="date" name="end" [(ngModel)]="end" [min]="start || minDate"></label>
+  <label class="party"><span><app-icon name="users"/>{{s.text('Voyageurs','المسافرون')}}</span><input type="number" inputmode="numeric" name="travelers" [(ngModel)]="travelers" min="1" max="50" step="1" required></label>
+  <button class="button" type="submit"><app-icon name="search"/>{{s.text('Rechercher','بحث')}}</button>
+ </form>
+</div>

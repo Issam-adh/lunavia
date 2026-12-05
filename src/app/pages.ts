@@ -4,18 +4,20 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconComponent } from './icon';
 import { FlightSceneComponent, JourneyProgressDirective } from './flight';
-import { UmrahFeatureComponent } from './umrah';
+import { UmrahGuideComponent } from './umrah';
 import { TripCardComponent } from './card';
 import { TravelStore, RevealDirective } from './store';
 import { AgencyVisitComponent } from './agency';
+import { DiscoveryHomeComponent, PracticalComponent } from './discovery';
+import { JourneySearchComponent, tripRequest, todayLocal, daysBetween } from './journey-search';
+import { guides, themes } from './discovery-data';
 const shared=[RouterLink,IconComponent,RevealDirective];
-@Component({standalone:true,imports:[...shared,FlightSceneComponent,JourneyProgressDirective,UmrahFeatureComponent,AgencyVisitComponent],templateUrl:'./home.html'})
+@Component({standalone:true,imports:[...shared,FlightSceneComponent,JourneyProgressDirective,AgencyVisitComponent,DiscoveryHomeComponent,PracticalComponent,JourneySearchComponent],templateUrl:'./home.html'})
 export class HomeComponent {
  s=inject(TravelStore);motionPaused=signal(false);
  services=[
   {icon:'plane',fr:'Billets d’avion',ar:'تذاكر الطيران',desc:'Votre destination, vos dates, vos besoins en bagages. Préparons votre demande de vol.',descAr:'وجهتك ومواعيدك واحتياجات الأمتعة. لنعدّ طلب تذكرة الطيران.'},
   {icon:'hotel',fr:'Hôtels & séjours',ar:'الفنادق والإقامة',desc:'Une ville, des dates, un nombre de chambres. Parlons de votre hébergement.',descAr:'مدينة ومواعيد وعدد غرف. لنتحدث عن إقامتك.'},
-  {icon:'moon',fr:'Omra',ar:'العمرة',desc:'Confiez-nous votre projet de voyage spirituel et parlons des possibilités.',descAr:'شاركنا مشروع رحلتك الروحانية ولنناقش الخيارات.'},
   {icon:'compass',fr:'Excursions',ar:'الرحلات الاستكشافية',desc:'Partagez votre lieu de départ, vos dates et votre groupe pour discuter du programme.',descAr:'شاركنا مكان الانطلاق ومواعيدك وعدد المشاركين لمناقشة البرنامج.'}
  ];
  faqs=[
@@ -27,31 +29,56 @@ export class HomeComponent {
 }
 @Component({standalone:true,imports:[RouterLink,IconComponent,FormsModule,TripCardComponent],templateUrl:'./destinations.html'})
 export class DestinationsComponent {
- s=inject(TravelStore);route=inject(ActivatedRoute);router=inject(Router);category=signal('all');country=signal('all');search=signal('');onlyFavorites=signal(false);
- constructor(){this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p=>{this.category.set(p.get('category')||'all');this.country.set(p.get('country')||'all');this.onlyFavorites.set(p.get('favoris')==='true');});}
- results=computed(()=>this.s.trips.filter(t=>
-  (this.category()==='all'||t.category===this.category()) &&
-  (this.country()==='all'||(this.country()==='tunisie'?t.country==='Tunisie':t.country==='Turquie')) &&
-  (!this.onlyFavorites()||this.s.favorites().includes(t.slug)) &&
-  (t.name+' '+t.nameAr+' '+t.country+' '+t.countryAr).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(this.search().toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''))
- ));
- reset(){this.search.set('');this.router.navigate(['/destinations']);this.category.set('all');this.country.set('all');this.onlyFavorites.set(false);}
+ s=inject(TravelStore);route=inject(ActivatedRoute);router=inject(Router);
+ category=signal('all');country=signal('all');search=signal('');onlyFavorites=signal(false);theme=signal('');
+ request=signal<ReturnType<typeof tripRequest>>({start:null,end:null,travelers:null});
+ themes=themes;
+ constructor(){this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p=>{
+  this.category.set(p.get('category')||'all');this.country.set(p.get('country')||'all');
+  this.onlyFavorites.set(p.get('favoris')==='true');this.search.set((p.get('q')||'').slice(0,100));
+  this.theme.set(themes.find(t=>t.id===p.get('envie'))?.id??'');this.request.set(tripRequest(p));
+ });}
+ private fold(value:string){return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/[أإآ]/g,'ا').replace(/[’'–-]/g,' ').replace(/\s+/g,' ').trim();}
+ private matches(...values:string[]){const words=this.fold(this.search()).split(' '),haystack=this.fold(values.join(' '));return words.every(word=>haystack.includes(word));}
+ private ideaMatches(g:typeof guides[number]){return this.matches(g.fr,g.ar,g.desc,g.descAr,g.region==='tunisie'?'Tunisie تونس':'International الخارج');}
+ maxDays=computed(()=>{const r=this.request();return r.start&&r.end?daysBetween(r.start,r.end):null;});
+ results=computed(()=>this.s.trips.filter(t=>{
+  const g=guides.find(i=>i.trip===t.slug),country=this.country(),duration=this.maxDays();
+  return (this.category()==='all'||t.category===this.category())&&
+   (country==='all'||(country==='international'?t.country!=='Tunisie':country==='tunisie'?t.country==='Tunisie':(country==='turquie'&&t.country==='Turquie'||country==='arabie-saoudite'&&t.country==='Arabie saoudite')))&&
+   (!this.onlyFavorites()||this.s.favorites().includes(t.slug))&&(!this.theme()||!!g?.themes.includes(this.theme()))&&
+   (!duration||t.days===null||t.days<=duration)&&
+   (this.matches(t.name,t.nameAr,this.s.text(t.name,t.nameAr),t.country,t.countryAr,...(t.aliases??[]))||!!g&&this.ideaMatches(g));
+ }));
+ flexible=computed(()=>guides.filter(g=>!g.trip&&!this.onlyFavorites()&&this.category()==='all'&&
+  (this.country()==='all'||g.region===this.country())&&(!this.theme()||g.themes.includes(this.theme()))&&this.ideaMatches(g)));
+ requestQuery(){return this.request();}
+ reset(){this.router.navigate(['/destinations']);this.search.set('');this.category.set('all');this.country.set('all');this.onlyFavorites.set(false);this.theme.set('');this.request.set({start:null,end:null,travelers:null});}
 }
-@Component({standalone:true,imports:[RouterLink,IconComponent,TripCardComponent],templateUrl:'./detail.html'})
+@Component({standalone:true,imports:[RouterLink,IconComponent,TripCardComponent,UmrahGuideComponent],templateUrl:'./detail.html'})
 export class TripDetailComponent {
- s=inject(TravelStore);route=inject(ActivatedRoute);slug=signal('');galleryOpen=signal(false);galleryIndex=signal(0);
+ s=inject(TravelStore);route=inject(ActivatedRoute);slug=signal('');
+ request=signal<ReturnType<typeof tripRequest>>({start:null,end:null,travelers:null});
  trip=computed(()=>this.s.trips.find(t=>t.slug===this.slug()));
- constructor(){this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p=>{this.slug.set(p.get('slug')||'');});}
+ constructor(){this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p=>this.request.set(tripRequest(p)));this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(p=>{this.slug.set(p.get('slug')||'');});}
  related=computed(()=>this.s.trips.filter(t=>t.slug!==this.slug()).slice(0,3));
- mail(){return 'mailto:'+this.s.agencyEmail+'?subject='+encodeURIComponent(this.s.text('Demande de voyage : ','طلب رحلة: ')+(this.trip()?.name||''))+'&body='+encodeURIComponent(this.s.text('Bonjour Lunavia,\n\nJe souhaite en savoir plus sur un voyage à ','مرحباً لونافيا،\n\nأود معرفة المزيد عن رحلة إلى ')+this.s.text(this.trip()?.name||'',this.trip()?.nameAr||'')+'.\n\n'+this.s.text('Mes dates :\nNombre de voyageurs :\nMon projet :','مواعيدي:\nعدد المسافرين:\nمشروعي:'));}
+ quoteQuery(){const t=this.trip();return {...this.request(),destination:t?this.s.text(t.name,t.nameAr):''};}
+ mail(){
+  const q=this.quoteQuery();
+  const lines=[this.s.text('Bonjour Lunavia, je souhaite un devis pour ','مرحباً لونافيا، أود عرض سعر لرحلة إلى ')+q.destination];
+  if(q.start)lines.push(this.s.text('Départ','المغادرة')+' '+q.start);
+  if(q.end)lines.push(this.s.text('Retour','العودة')+' '+q.end);
+  if(q.travelers)lines.push(this.s.text('Voyageurs','المسافرون')+' '+q.travelers);
+  return 'mailto:'+this.s.agencyEmail+'?subject='+encodeURIComponent(q.destination)+'&body='+encodeURIComponent(lines.join('\n'));
+ }
 }
 @Component({standalone:true,imports:[IconComponent,FormsModule],templateUrl:'./contact.html'})
 export class ContactComponent {
  s=inject(TravelStore);route=inject(ActivatedRoute);private host=inject<ElementRef<HTMLElement>>(ElementRef);
  channel=signal<'whatsapp'|'email'>('whatsapp');
- name='';email='';destination='';date='';travelers:number|null=null;budget='';message='';
+ name='';email='';destination='';date='';endDate='';travelers:number|null=null;budget='';message='';
  prepared=signal(false);dateInvalid=signal(false);copyState=signal<'idle'|'copied'|'error'>('idle');
- minDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+ minDate=todayLocal();
  budgets=[
   {value:'under-1000',fr:'Moins de 1 000 TND par personne',ar:'أقل من 1000 دينار للشخص'},
   {value:'1000-2500',fr:'1 000 à 2 500 TND par personne',ar:'من 1000 إلى 2500 دينار للشخص'},
@@ -59,6 +86,7 @@ export class ContactComponent {
   {value:'over-5000',fr:'Plus de 5 000 TND par personne',ar:'أكثر من 5000 دينار للشخص'}
  ];
  constructor(){this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p=>{
+  const request=tripRequest(p);this.date=request.start||'';this.endDate=request.end||'';this.travelers=request.travelers;
   this.destination=(p.get('destination')||p.get('service')||'').slice(0,200);
   this.prepared.set(false);
  });}
@@ -68,6 +96,7 @@ export class ContactComponent {
   const lines=[this.s.text('Nom : ','الاسم: ')+this.name.trim(),this.s.text('Destination / service : ','الوجهة / الخدمة: ')+this.destination.trim()];
   if(this.channel()==='email')lines.push(this.s.text('Email : ','البريد الإلكتروني: ')+this.email.trim());
   if(this.date)lines.push(this.s.text('Date souhaitée : ','التاريخ المرغوب: ')+this.date);
+  if(this.endDate)lines.push(this.s.text('Retour souhaité : ','تاريخ العودة: ')+this.endDate);
   if(this.travelers!==null)lines.push(this.s.text('Voyageurs : ','عدد المسافرين: ')+this.travelers);
   const budget=this.budgets.find(b=>b.value===this.budget);
   if(budget)lines.push(this.s.text('Budget indicatif : ','الميزانية التقريبية: ')+this.s.text(budget.fr,budget.ar));
@@ -79,7 +108,7 @@ export class ContactComponent {
  sendHref(){return this.channel()==='whatsapp'?this.whatsappHref():this.emailHref();}
  async copy(){try{await navigator.clipboard.writeText(this.body());this.copyState.set('copied');}catch{this.copyState.set('error');}}
  prepare(form:NgForm){
-  this.dateInvalid.set(!!this.date && this.date<this.minDate);
+  this.dateInvalid.set((!!this.date && this.date<this.minDate) || (!!this.endDate && (!this.date||this.endDate<this.date)));
   if(this.name.trim().length<2)form.controls['fullName']?.setErrors({minlength:true});
   if(this.destination.trim().length<2)form.controls['destination']?.setErrors({minlength:true});
   if(this.travelers!==null && (!Number.isInteger(this.travelers)||this.travelers<1||this.travelers>50))
@@ -97,5 +126,5 @@ export class ContactComponent {
   setTimeout(()=>this.host.nativeElement.querySelector<HTMLElement>('#prepared-title')?.focus(),0);
  }
 }
-@Component({standalone:true,imports:[...shared,AgencyVisitComponent],templateUrl:'./about.html'})
+@Component({standalone:true,imports:[...shared,AgencyVisitComponent,PracticalComponent],templateUrl:'./about.html'})
 export class AboutComponent {s=inject(TravelStore);}

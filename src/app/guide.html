@@ -1,0 +1,16 @@
+<section class="guide-hero"><img [src]="local?'/images/tozeur.webp':'/images/istanbul.jpg'" alt="" width="1440" height="720"><div class="container">
+ <a routerLink="/" class="guide-back">{{s.text('Accueil','الرئيسية')}}</a>
+ <h1>{{local?s.text('Découvrir la Tunisie','اكتشف تونس'):s.text('Voyager à l’international','سافر حول العالم')}}</h1>
+ <p>{{local?s.text('De Tozeur aux rivages de la Méditerranée.','من توزر إلى شواطئ البحر المتوسّط.'):s.text('Un week-end à deux, un circuit en groupe ou un séjour en bord de mer.','عطلة قصيرة لشخصين أو جولة جماعية أو إقامة على الشاطئ.')}}</p>
+</div></section>
+<section class="discovery-section"><div class="container"><h2>{{local?s.text('Les régions et leurs particularités','جهات تونس وما يميّزها'):s.text('Choisissez votre horizon','اختر وجهتك القادمة')}}</h2>
+ <div class="guide-ideas">@for(g of ideas;track g.id){<article><h3>{{s.text(g.fr,g.ar)}}</h3><p>{{s.text(g.desc,g.descAr)}}</p><a class="text-link" [routerLink]="g.trip?['/voyage',g.trip]:['/contact']" [queryParams]="g.trip?null:{destination:s.text(g.fr,g.ar)}">{{g.trip?s.text('Découvrir','اكتشف'):s.text('Composer mon voyage','خطّط لرحلتي')}}</a></article>}</div>
+</div></section>
+@if(local){
+ <section class="local-feature discovery-section"><div class="container"><img src="/images/medina.webp" [alt]="s.text('L’entrée de la vieille ville de Tozeur','مدخل مدينة توزر العتيقة')" loading="lazy" width="1000" height="750"><div><h2>{{s.text('Tozeur, au cœur du désert','توزر في قلب الصحراء')}}</h2>
+ @for(x of stories;track x.fr){<article><h3>{{s.text(x.fr,x.ar)}}</h3><p>{{s.text(x.desc,x.descAr)}}</p></article>}
+ <a class="text-link" href="https://www.discovertunisia.com/decouvrir/autour-de-tozeur" target="_blank" rel="noopener noreferrer">{{s.text('Guide de l’Office national du tourisme tunisien','دليل الديوان الوطني التونسي للسياحة')}}</a></div></div></section>
+ <section class="discovery-section" id="agenda"><div class="container"><h2>{{s.text('Coup d’œil sur le Sud tunisien','لمحة عن الجنوب التونسي')}}</h2><div class="guide-ideas">@for(n of journal;track n.id){<article [id]="n.id"><p class="offer-type">{{s.text(n.kind,n.kindAr)}}</p><h3>{{s.text(n.fr,n.ar)}}</h3><strong>{{s.text(n.when,n.whenAr)}}</strong><p>{{s.text(n.desc,n.descAr)}}</p>@if(n.source){<a class="text-link" [href]="n.source" target="_blank" rel="noopener noreferrer">{{s.text('Consulter l’annonce','اطّلع على الإعلان')}}</a>}@else{<a class="text-link" routerLink="/contact" [queryParams]="{destination:s.text(n.fr,n.ar)}">{{s.text('Préparer ce circuit','خطّط لهذه الجولة')}}</a>}</article>}</div></div></section>
+ <section class="discovery-section landscapes" id="paysages"><div class="container"><div class="discovery-heading"><h2>{{s.text('L’âme du Sud tunisien','روح الجنوب التونسي')}}</h2><a href="/images/credits.json" target="_blank" rel="noopener noreferrer" class="text-link">{{s.text('Photographes et licences','المصوّرون والتراخيص')}}</a></div>
+ <div class="photo-mosaic">@for(photo of landscapes;track photo.file){<figure><img [src]="'/images/'+photo.file" [alt]="s.text(photo.fr,photo.ar)" width="720" height="500" loading="lazy"><figcaption>{{s.text(photo.fr,photo.ar)}}</figcaption></figure>}</div></div></section>
+}

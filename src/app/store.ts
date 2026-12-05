@@ -3,7 +3,7 @@ export type Lang = 'fr' | 'ar';
 export interface Trip {
  slug: string; name: string; nameAr: string; country: string; countryAr: string;
  tagline: string; taglineAr: string; description: string; descriptionAr: string;
- image: string; category: string; days: number; icon: string;
+ image: string; category: string; days: number|null; icon: string; aliases?: string[];
  itinerary: {title:string; titleAr:string; text:string; textAr:string}[];
 }
 @Injectable({providedIn:'root'})
@@ -37,13 +37,29 @@ export class TravelStore {
   this.toast.set(exists?this.text('Destination retirée des favoris','تمت إزالة الوجهة من المفضلة'):this.text('Destination ajoutée aux favoris','تمت إضافة الوجهة إلى المفضلة'));
   clearTimeout(this.timer);this.timer=setTimeout(()=>this.toast.set(''),2600);
  }
+ readonly reviews=signal<{id:string;name:string;rating:number;comment:string;lang:Lang;created:string}[]>([]);
+ readonly gallery=signal<{id:string;mime:string;fr:string;ar:string}[]>([]);
+ readonly instagram=signal('https://www.instagram.com/lunaviatraveltourism/');
+ readonly communityStatus=signal<'loading'|'ready'|'error'>('loading');
+ async loadCommunity(){
+  this.communityStatus.set('loading');
+  try{
+   const res=await fetch('/api/lunavia/community',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+   if(!res.ok)throw Error();
+   const data=await res.json();
+   if(!Array.isArray(data.reviews)||!Array.isArray(data.media))throw Error();
+   this.reviews.set(data.reviews);this.gallery.set(data.media);this.instagram.set(data.instagram||'https://www.instagram.com/lunaviatraveltourism/');this.communityStatus.set('ready');
+  }catch{this.communityStatus.set('error');}
+ }
+ officeHours(){return this.text('Lun.–sam. 09 h–18 h · horaires de démonstration','الاثنين–السبت 09:00–18:00 · أوقات تجريبية');}
  agencyEmail='Contact.lunaviatravel@gmail.com';
  phone='+216 29 783 093';
  whatsapp='https://wa.me/21629783093';
  facebook='https://www.facebook.com/share/1FRuAoEqbp/';
  agencyMaps='https://maps.app.goo.gl/SWYfZvRjhtC3eXrCA?g_st=ac';
- categories=[{id:'all',fr:'Toutes les envies',ar:'كل التجارب'},{id:'sahara',fr:'Sahara & nature',ar:'الصحراء والطبيعة'},{id:'culture',fr:'Culture & découverte',ar:'الثقافة والاكتشاف'},{id:'adventure',fr:'Aventure',ar:'المغامرة'},{id:'sea',fr:'Bord de mer',ar:'على شاطئ البحر'}];
+ categories=[{id:'all',fr:'Toutes les envies',ar:'كل التجارب'},{id:'sahara',fr:'Sahara & nature',ar:'الصحراء والطبيعة'},{id:'culture',fr:'Culture & découverte',ar:'الثقافة والاكتشاف'},{id:'adventure',fr:'Aventure',ar:'المغامرة'},{id:'spirituel',fr:'Voyage spirituel',ar:'رحلة روحانية'},{id:'sea',fr:'Bord de mer',ar:'على شاطئ البحر'}];
  trips:Trip[]=[
+  {slug:'omra',name:'Omra à La Mecque',nameAr:'العمرة في مكة المكرمة',country:'Arabie saoudite',countryAr:'المملكة العربية السعودية',tagline:'Un voyage de foi et de recueillement à préparer ensemble.',taglineAr:'رحلة إيمانية للاستعداد لها معًا.',description:'Préparez votre Omra à La Mecque avec Lunavia. Choisissez vos dates et votre durée, puis demandez les possibilités pour les vols, les transferts, les hôtels et les services inclus. Le programme et le tarif sont confirmés sur devis.',descriptionAr:'حضّر رحلتك لأداء العمرة في مكة المكرمة مع لونافيا. حدّد تواريخ السفر والمدة المطلوبة واسأل عن الرحلات الجوية والتنقلات والفنادق والخدمات المشمولة. يُؤكَّد البرنامج والسعر ضمن عرض خاص.',image:'/images/umrah.jpg',category:'spirituel',days:null,icon:'kaaba',aliases:['Umrah','Oumra','Omrah','Makkah','Mecca','مكة'],itinerary:[]},
   {slug:'tozeur-sahara',name:'Tozeur & le Sahara',nameAr:'توزر والصحراء',country:'Tunisie',countryAr:'تونس',tagline:'Là où le temps prend son temps.',taglineAr:'حيث يصبح للوقت معنى آخر.',description:'Des ruelles de la médina aux dunes dorées, imaginez une parenthèse entre oasis, lumière et grands espaces. Une invitation à découvrir le Sud tunisien à votre rythme.',descriptionAr:'من أزقة المدينة العتيقة إلى الكثبان الذهبية، تخيّل رحلة بين الواحات والنور والفضاءات الواسعة. دعوة لاكتشاف الجنوب التونسي على إيقاعك.',image:'/images/desert.jpg',category:'sahara',days:3,icon:'sun',itinerary:[
    {title:'Au rythme de l’oasis',titleAr:'على إيقاع الواحة',text:'Flâner dans les ruelles de Tozeur et prendre le temps de découvrir sa palmeraie.',textAr:'تجوّل في أزقة توزر واكتشف جمال واحة النخيل.'},
    {title:'Une échappée dans le désert',titleAr:'رحلة إلى الصحراء',text:'Imaginer une excursion dans les dunes et un coucher de soleil sur les paysages du Sud.',textAr:'استمتع بفكرة رحلة بين الكثبان وغروب الشمس على مناظر الجنوب.'},

@@ -35,6 +35,7 @@ export class IconComponent {
   users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM17 4a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.9',
   bookmark:'M6 3h12v18l-6-4-6 4V3Z',
   clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
+  instagram:'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM17 7h.01',
   facebook:'M14 21v-9h3l1-4h-4V6c0-1 0-2 2-2h2V1h-3c-4 0-5 2-5 5v2H7v4h3v9'
  };
 }

@@ -38,5 +38,85 @@
     "file": "lunavia-jet.svg",
     "author": "Original vector illustration for Lunavia website",
     "note": "Decorative passenger aircraft drawn as SVG for responsive motion."
+  },
+  {
+    "file": "tozeur.webp",
+    "title": "Inside Tozeur Oasis 02.jpg",
+    "author": "Houss 2020",
+    "source": "https://commons.wikimedia.org/wiki/File:Inside_Tozeur_Oasis_02.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "location": "Tozeur, Tunisie",
+    "changes": "Wikimedia Commons thumbnail converted to WebP; crops may vary by screen size."
+  },
+  {
+    "file": "douz.webp",
+    "title": "Camels Douz.jpg",
+    "author": "Tico",
+    "source": "https://commons.wikimedia.org/wiki/File:Camels_Douz.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Camels_Douz.jpg#Licensing",
+    "location": "Environs de Douz, Tunisie",
+    "changes": "Wikimedia Commons thumbnail converted to WebP; crops may vary by screen size."
+  },
+  {
+    "file": "chott.webp",
+    "title": "Chott Jerid - Tunisie.jpg",
+    "author": "Skander zarrad",
+    "source": "https://commons.wikimedia.org/wiki/File:Chott_Jerid_-_Tunisie.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "location": "Chott el-Jérid, Tunisie",
+    "changes": "Wikimedia Commons thumbnail converted to WebP; crops may vary by screen size."
+  },
+  {
+    "file": "chebika.webp",
+    "title": "Chebika oasis de tunisie.jpg",
+    "author": "Amirmogaadi",
+    "source": "https://commons.wikimedia.org/wiki/File:Chebika_oasis_de_tunisie.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "location": "Chebika, Tunisie",
+    "changes": "Wikimedia Commons thumbnail converted to WebP; crops may vary by screen size."
+  },
+  {
+    "file": "medina.webp",
+    "title": "Tozeur Medina",
+    "author": "David Stanley",
+    "source": "https://commons.wikimedia.org/wiki/File:Tozeur_Medina_(25235463237).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "location": "Entrée de la médina de Tozeur, Tunisie",
+    "changes": "Resized and converted to WebP; crops may vary by screen size."
+  },
+  {
+    "file": "social-sahara.jpg",
+    "source": "https://www.facebook.com/photo.php?fbid=122128916709219838",
+    "publishedBy": "Lunavia Travel & Tourism",
+    "note": "Public agency Facebook post. Original photographer and downstream reuse rights were not independently verified."
+  },
+  {
+    "file": "social-seaside.jpg",
+    "source": "https://www.facebook.com/photo.php?fbid=122128916649219838",
+    "publishedBy": "Lunavia Travel & Tourism",
+    "note": "Public agency Facebook post. Original photographer and downstream reuse rights were not independently verified."
+  },
+  {
+    "file": "social-plane.jpg",
+    "source": "https://www.facebook.com/photo.php?fbid=122128916535219838",
+    "publishedBy": "Lunavia Travel & Tourism",
+    "note": "Public agency Facebook post. Original photographer and downstream reuse rights were not independently verified."
+  },
+  {
+    "file": "social-dining.jpg",
+    "source": "https://www.facebook.com/photo.php?fbid=122116608243219838",
+    "publishedBy": "Lunavia Travel & Tourism",
+    "note": "Public agency Facebook post. Original photographer and downstream reuse rights were not independently verified."
+  },
+  {
+    "file": "social-resort.jpg",
+    "source": "https://www.facebook.com/photo.php?fbid=122112954873219838",
+    "publishedBy": "Lunavia Travel & Tourism",
+    "note": "Public agency Facebook post. Original photographer and downstream reuse rights were not independently verified."
   }
 ]

@@ -1,0 +1,24 @@
+<section id="voyages" class="discovery-section">
+ <div class="container">
+  <div class="discovery-heading"><h2>{{s.text('Nos destinations les plus populaires','وجهاتنا الأكثر شعبية')}}</h2><a class="text-link" routerLink="/destinations">{{s.text('Tous les voyages','كل الرحلات')}}</a></div>
+  <p class="sample-note">{{s.text('Tarifs de démonstration par personne. Demandez votre devis pour le prix de vos dates.','أسعار تجريبية للفرد. اطلب عرضاً لمعرفة السعر في مواعيدك.')}}</p>
+  <div class="trip-grid popular-grid">@for(t of popular;track t.slug){<app-trip-card [trip]="t"/>}</div>
+ </div>
+</section>
+<section class="container region-pair" [attr.aria-label]="s.text('Choisir un horizon','اختر وجهتك')">
+ <a class="region-cover" routerLink="/tunisie"><img src="/images/chebika.webp" alt="" width="960" height="720" loading="lazy"><div><h2>{{s.text('Découvrir la Tunisie','اكتشف تونس')}}</h2><span>{{s.text('Explorer la Tunisie','استكشف تونس')}}</span></div></a>
+ <a class="region-cover" routerLink="/international"><img src="/images/cappadocia.jpg" alt="" width="1000" height="720" loading="lazy"><div><h2>{{s.text('Voyager à l’international','سافر حول العالم')}}</h2><span>{{s.text('Explorer les voyages à l’étranger','استكشف الرحلات الخارجية')}}</span></div></a>
+</section>
+<section class="discovery-section"><div class="container">
+ <h2>{{s.text('Voyages selon vos envies','رحلات على ذوقك')}}</h2>
+ <div class="travel-themes">@for(t of themes;track t.id){<a routerLink="/destinations" [queryParams]="{envie:t.id}"><app-icon [name]="t.icon"/>{{s.text(t.fr,t.ar)}}</a>}</div>
+</div></section>
+<section class="offers-section discovery-section" id="offres"><div class="container">
+ <h2>{{s.text('Offres et promotions','عروض وتخفيضات')}}</h2><p class="sample-note">{{s.text('Exemples de forfaits et de prix pour la présentation. Dates, disponibilités et inclusions sur devis.','نماذج باقات وأسعار للعرض. تُحدّد المواعيد والتوفّر والخدمات المشمولة في عرض السعر.')}}</p>
+ <div class="offer-grid">@for(p of promos;track p.fr){<article><p class="offer-type"><app-icon [name]="p.icon"/>{{s.text(p.fr,p.ar)}}</p><h3>{{s.text(p.title,p.titleAr)}}</h3><p>{{s.text(p.desc,p.descAr)}}</p><strong>{{s.text(p.price,p.priceAr)}}</strong><a class="text-link" routerLink="/contact" [queryParams]="{destination:s.text(p.title,p.titleAr)}">{{s.text('Demander ce forfait','اطلب هذه الباقة')}}</a></article>}</div>
+</div></section>
+<section class="discovery-section" id="coup-doeil"><div class="container">
+ <div class="discovery-heading"><h2>{{s.text('Coup d’œil','لمحة من الجريد')}}</h2><a class="text-link" routerLink="/tunisie" fragment="agenda">{{s.text('Voir le carnet du Sud','تصفّح دليل الجنوب')}}</a></div>
+ <div class="journal-highlights">@for(n of news;track n.id){<article><img [src]="n.id==='festival'?'/images/medina.webp':'/images/tozeur.webp'" alt="" width="400" height="310" loading="lazy"><div><p class="offer-type">{{s.text(n.kind,n.kindAr)}}</p><h3>{{s.text(n.fr,n.ar)}}</h3><p>{{s.text(n.when,n.whenAr)}}</p><a routerLink="/tunisie" [fragment]="n.id" class="text-link">{{s.text('Lire la suite','اقرأ المزيد')}}</a></div></article>}</div>
+</div></section>
+<section class="community-invitation"><div class="container"><div><h2>{{s.text('Nos voyageurs en images','رحلاتكم بالصور')}}</h2><p>{{s.text('Retrouvez les récits de voyage, laissez un avis ou proposez vos souvenirs à la galerie.','اكتشف حكايات المسافرين واترك رأيك أو اقترح صور رحلتك للمعرض.')}}</p></div><a class="button button-light" routerLink="/voyageurs">{{s.text('Voir les photos et les avis','شاهد الصور والآراء')}}</a></div></section>

@@ -30,7 +30,8 @@
             "styles": [
               "src/styles.css",
               "src/v2.css",
-              "src/refinements.css"
+              "src/refinements.css",
+              "src/discovery.css"
             ]
           },
           "configurations": {
