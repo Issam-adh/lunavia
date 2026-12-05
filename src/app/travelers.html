@@ -1,8 +1,10 @@
 <section class="page-heading"><div class="container"><p class="eyebrow">{{s.text('CARNET DES VOYAGEURS','دفتر المسافرين')}}</p><h1>{{s.text('Nos voyageurs en images','رحلاتكم بالصور')}}</h1><p>{{s.text('Des souvenirs de séjours et d’excursions, partagés avec l’accord de leurs auteurs.','ذكريات من الإقامات والرحلات، تُنشر بإذن أصحابها.')}}</p></div></section>
 <section class="discovery-section"><div class="container">
+ @if(!staticHosting){
  @if(s.communityStatus()==='error'){<p role="status">{{s.text('La galerie et les avis sont temporairement indisponibles.','يتعذّر تحميل المعرض والآراء مؤقتاً.')}} <button class="text-link" (click)="s.loadCommunity()">{{s.text('Réessayer','حاول مجدداً')}}</button></p>}
  @if(s.gallery().length){<div class="traveler-gallery">@for(m of s.gallery();track m.id){<figure>@if(m.mime.startsWith('video/')){<video controls playsinline preload="metadata" [src]="'/api/lunavia/media/'+m.id" [attr.aria-label]="s.lang()==='fr'?m.fr:m.ar"></video>}@else{<img [src]="'/api/lunavia/media/'+m.id" [alt]="s.lang()==='fr'?m.fr:m.ar" loading="lazy">}<figcaption>{{s.lang()==='fr'?m.fr:m.ar}}</figcaption></figure>}</div>}
  @else if(s.communityStatus()==='ready'){<p>{{s.text('L’album attend ses premiers souvenirs de voyage. Proposez votre photo ou une courte vidéo à l’agence.','الألبوم في انتظار أولى ذكريات السفر. أرسل صورتك أو مقطعاً قصيراً إلى الوكالة.')}}</p>}
+ }
  <a class="button button-outline" [href]="'mailto:'+s.agencyEmail+'?subject='+s.text('Ma contribution à la galerie Lunavia','مشاركتي في معرض لونافيا')">{{s.text('Proposer une photo ou une vidéo','اقترح صورة أو مقطع فيديو')}}</a>
  <div class="social-showcase">
   <div class="discovery-heading"><div><p class="eyebrow">{{s.text('SUR NOS RÉSEAUX','على صفحاتنا')}}</p><h2>{{s.text('Lunavia en images et en vidéo','لونافيا بالصور والفيديو')}}</h2><p>{{s.text('Une sélection de publications de Lunavia. Ouvrez chaque publication sur son réseau pour voir la source.','مجموعة من منشورات لونافيا. افتح كل منشور على منصته لمشاهدة المصدر.')}}</p></div></div>
@@ -18,7 +20,7 @@
  </div>
  <div class="landscape-preview"><div><h2>{{s.text('L’âme du Sud tunisien','روح الجنوب التونسي')}}</h2><p>{{s.text('Un carnet photographique pour découvrir les paysages de la région.','دفتر صور لاكتشاف مناظر المنطقة.')}}</p><a class="text-link" routerLink="/tunisie" fragment="paysages">{{s.text('Parcourir les paysages','استكشف المناظر الطبيعية')}}</a></div><img src="/images/douz.webp" [alt]="s.text('Des dromadaires sur une piste près de Douz','جمال على درب قرب دوز')" loading="lazy" width="960" height="631"></div>
 </div></section>
-<section class="discovery-section reviews" id="avis"><div class="container review-layout"><div>
+@if(!staticHosting){<section class="discovery-section reviews" id="avis"><div class="container review-layout"><div>
  <h2>{{s.text('Avis et recommandations','آراء وتوصيات')}}</h2>
  @if(s.reviews().length){@for(r of s.reviews();track r.id){<blockquote class="traveler-review"><span class="star-value" [attr.aria-label]="r.rating+' / 5'">{{'★'.repeat(r.rating)}}{{'☆'.repeat(5-r.rating)}}</span><p [lang]="r.lang" dir="auto">{{r.comment}}</p><cite dir="auto">{{r.name}}</cite></blockquote>}}
  @else if(s.communityStatus()==='ready'){<p>{{s.text('Vous avez voyagé avec Lunavia ? Soyez la première personne à partager votre expérience ici.','هل سافرت مع لونافيا؟ كن أوّل من يشارك تجربته هنا.')}}</p>}
@@ -30,4 +32,4 @@
  <label class="review-consent"><input type="checkbox" name="consent" [(ngModel)]="consent" required>{{s.text('J’ai utilisé les services de Lunavia et j’accepte la publication de mon avis et de mon prénom ou pseudonyme.','استفدت من خدمات لونافيا وأوافق على نشر رأيي واسمي الأول أو المستعار.')}}</label>
  <button class="button" type="submit" [disabled]="state()==='sending'">{{s.text('Envoyer mon avis','أرسل رأيي')}}</button>
  <p role="status" aria-live="polite">@switch(state()){@case('sent'){ {{s.text('Merci. L’agence relira votre avis avant sa publication.','شكراً. ستراجع الوكالة رأيك قبل نشره.')}} }@case('error'){ {{s.text('L’avis n’a pas été envoyé. Vérifiez vos champs, puis réessayez.','تعذّر إرسال رأيك. راجع البيانات وحاول مجدداً.')}} }@case('limit'){ {{s.text('Veuillez patienter 15 minutes avant un nouvel envoi.','يرجى الانتظار 15 دقيقة قبل الإرسال مجدداً.')}} }}</p>
- </form></div></section>
+ </form></div></section>}

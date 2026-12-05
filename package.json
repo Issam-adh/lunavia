@@ -5,6 +5,7 @@
   "scripts": {
     "start": "npm run build && node scripts/local.mjs",
     "build": "ng build --configuration production",
+    "build:netlify": "ng build --configuration production,netlify && node scripts/netlify-postbuild.mjs",
     "check": "tsc --noEmit -p tsconfig.app.json",
     "postbuild": "node scripts/copy-route-entrypoints.mjs && node scripts/build-catalog.mjs && node scripts/build-worker.mjs",
     "dev": "node scripts/local.mjs --preview",

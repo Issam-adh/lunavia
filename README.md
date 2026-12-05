@@ -1,5 +1,9 @@
 # Lunavia Travel & Tourism
 
+## Netlify public frontend
+
+Netlify builds the public site from `master` with `npm --ignore-scripts run build:netlify` and publishes `dist`. This build keeps the destination pages, agency contact links, and social gallery. It omits editor assets, visitor reviews, and the server-backed gallery until those services are hosted. The full local and Sites builds continue to use `npm run build`.
+
 The complete Angular project for Lunavia’s French and Arabic travel website, including the rotating world map, private bilingual content editor and production server.
 
 ## Open in VS Code on Windows

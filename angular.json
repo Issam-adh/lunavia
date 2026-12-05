@@ -35,6 +35,14 @@
             ]
           },
           "configurations": {
+            "netlify": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/static-hosting.ts",
+                  "with": "src/app/static-hosting.netlify.ts"
+                }
+              ]
+            },
             "production": {
               "optimization": {
                 "scripts": true,

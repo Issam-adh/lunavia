@@ -2,10 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TravelStore } from './store';
+import { staticHosting } from './static-hosting';
 
 @Component({standalone:true,imports:[FormsModule,RouterLink],templateUrl:'./travelers.html'})
 export class TravelersComponent {
   s=inject(TravelStore);
+  readonly staticHosting=staticHosting;
   readonly socialPosts=[
     {kind:'photo',image:'/images/social-sahara.jpg',href:'https://www.facebook.com/photo.php?fbid=122128916709219838',platform:'Facebook',fr:'Le désert et ses horizons',ar:'الصحراء وآفاقها'},
     {kind:'photo',image:'/images/social-seaside.jpg',href:'https://www.facebook.com/photo.php?fbid=122128916649219838',platform:'Facebook',fr:'Une pause au bord de la mer',ar:'استراحة بجانب البحر'},
