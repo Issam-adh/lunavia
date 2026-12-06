@@ -7,6 +7,7 @@
     "build": "ng build --configuration production",
     "build:netlify": "ng build --configuration production,netlify && node scripts/netlify-postbuild.mjs",
     "build:vps": "ng build --configuration production,vps && node scripts/copy-route-entrypoints.mjs && node scripts/build-catalog.mjs && node scripts/vps-postbuild.mjs",
+    "preview:vps": "npm --ignore-scripts run build:vps && node scripts/preview-vps.mjs",
     "check": "tsc --noEmit -p tsconfig.app.json",
     "postbuild": "node scripts/copy-route-entrypoints.mjs && node scripts/build-catalog.mjs && node scripts/build-worker.mjs",
     "dev": "node scripts/local.mjs --preview",

@@ -1,5 +1,7 @@
 # Lunavia Travel & Tourism
 
+To test the new frontend-only `/admin` from the ZIP, follow [LOCAL-TEST.md](LOCAL-TEST.md). Use `npm run preview:vps`; the older `npm start` starts the legacy editor.
+
 ## VPS frontend editor (no application backend)
 
 Build the static site with `npm ci` followed by `npm --ignore-scripts run build:vps`. Serve `dist/` through HTTPS with the example [Nginx configuration](deploy/nginx-lunavia.conf.example). This build includes an Angular `/admin` editor for the French and Arabic site, a text catalogue and `content/site.json`. Nginx's standard WebDAV PUT module accepts updates to files; there is no custom API, database or application server for this editor.
@@ -21,7 +23,7 @@ Netlify builds the public site from `master` with `npm --ignore-scripts run buil
 
 The complete Angular project for Lunavia’s French and Arabic travel website, including the rotating world map, private bilingual content editor and production server.
 
-## Open in VS Code on Windows
+## Legacy server-backed editor (separate from the VPS editor)
 
 Extract the ZIP. Open the folder containing `package.json` in VS Code. Use Node.js 24.15 or later in the Node 24 LTS line. In the integrated terminal run
 
