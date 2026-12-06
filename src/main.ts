@@ -1,7 +1,7 @@
 import { inject, provideAppInitializer } from '@angular/core';
 import { TravelStore } from './app/store';
-import { AdminComponent } from './app/admin';
 import { staticHosting } from './app/static-hosting';
+import { adminRoutes } from './app/admin-routes';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { Router } from '@angular/router';
@@ -20,7 +20,7 @@ bootstrapApplication(AppComponent, {
   { path: 'omra', pathMatch: 'full', redirectTo: ({queryParams,fragment})=>inject(Router).createUrlTree(['/voyage','omra'],{queryParams,fragment:fragment??undefined}) },
   { path: 'contact', component: ContactComponent, title: 'Parlons de votre voyage — Lunavia' },
   { path: 'agence', component: AboutComponent, title: 'Notre agence à Tozeur — Lunavia' },
-  ...(!staticHosting?[{path:'admin',component:AdminComponent,title:'Éditeur Lunavia'}]:[]),
+  ...adminRoutes,
   { path: '**', redirectTo: '' }
  ], withInMemoryScrolling({scrollPositionRestoration:'enabled', anchorScrolling:'enabled'}))]
 }).catch(console.error);

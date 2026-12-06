@@ -35,6 +35,18 @@
             ]
           },
           "configurations": {
+            "vps": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/static-hosting.ts",
+                  "with": "src/app/static-hosting.vps.ts"
+                },
+                {
+                  "replace": "src/app/admin-routes.ts",
+                  "with": "src/app/admin-routes.vps.ts"
+                }
+              ]
+            },
             "netlify": {
               "fileReplacements": [
                 {
