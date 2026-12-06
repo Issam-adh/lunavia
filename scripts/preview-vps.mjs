@@ -1,7 +1,7 @@
 // Local-only simulation of the VPS static files and authenticated PUT paths.
 // It binds to loopback and is never part of the production dist/ output.
 import http from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { existsSync, statSync } from 'node:fs';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
@@ -9,11 +9,23 @@ import { join, resolve, sep } from 'node:path';
 const root=resolve('dist'),data=resolve(process.env.LUNAVIA_PREVIEW_DATA||'.lunavia-preview');
 const port=Number(process.env.PORT||4200);
 if(!Number.isInteger(port)||port<1||port>65535)throw Error('Invalid PORT.');
+const username=process.env.LUNAVIA_ADMIN_USER||'lunavia-admin';
+const generatedPassword=!process.env.LUNAVIA_ADMIN_PASSWORD;
+const password=process.env.LUNAVIA_ADMIN_PASSWORD||randomBytes(18).toString('base64url');
+const expected=Buffer.from(`${username}:${password}`,'utf8');
 await mkdir(join(data,'images'),{recursive:true});
 if(!existsSync(join(data,'site.json')))await writeFile(join(data,'site.json'),await readFile(join(root,'content','site.json')));
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.woff':'font/woff','.ico':'image/x-icon','.txt':'text/plain; charset=utf-8'};
 const imagePath=/^\/content\/images\/([a-f0-9]{32}\.(?:jpg|png|webp))$/;
 function send(res,status,body='',headers={}){res.writeHead(status,{'Cache-Control':'no-store',...headers});res.end(body);}
+function authorized(req){
+ const header=req.headers.authorization;
+ if(typeof header!=='string'||!header.startsWith('Basic '))return false;
+ let supplied;
+ try{supplied=Buffer.from(header.slice(6),'base64');}catch{return false;}
+ return supplied.length===expected.length&&timingSafeEqual(supplied,expected);
+}
+function requireLogin(res){send(res,401,'Editor login required',{'WWW-Authenticate':'Basic realm="Lunavia editor", charset="UTF-8"'});}
 async function body(req){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>3_000_000)throw Error('Too large');chunks.push(chunk);}return Buffer.concat(chunks);}
 function validImage(bytes,extension){
  if(extension==='jpg')return bytes.subarray(0,3).equals(Buffer.from([255,216,255]));
@@ -26,6 +38,8 @@ const server=http.createServer(async(req,res)=>{
   if(!['127.0.0.1:'+port,'localhost:'+port,'[::1]:'+port].includes(req.headers.host))return send(res,403);
   const uri=new URL(req.url,'http://localhost'),path=decodeURIComponent(uri.pathname);
   if(path.includes('\\')||path.split('/').includes('..')||path.includes('\0'))return send(res,400);
+  if((path==='/admin'||path.startsWith('/admin/'))&&!authorized(req))return requireLogin(res);
+  if(path==='/admin')return send(res,301,'',{'Location':'/admin/'});
   const match=path.match(/^\/admin\/publish\/images\/([a-f0-9]{32}\.(jpg|png|webp))$/);
   if(req.method==='PUT'&&match){
    const bytes=await body(req);
@@ -59,5 +73,13 @@ const server=http.createServer(async(req,res)=>{
 server.listen(port,'127.0.0.1',()=>{
  console.log(`Lunavia local VPS preview: http://127.0.0.1:${port}/`);
  console.log(`Frontend editor: http://127.0.0.1:${port}/admin/`);
- console.log('Local published content is saved in .lunavia-preview/ (no login on loopback).');
+ console.log(`Local editor username: ${username}`);
+ if(generatedPassword)console.log(`Local editor password: ${password}`);
+ else console.log('Local editor password: from LUNAVIA_ADMIN_PASSWORD');
+ console.log('Local published content is saved in .lunavia-preview/.');
+});
+server.on('error',error=>{
+ if(error.code==='EADDRINUSE')console.error(`Port ${port} is already in use. Stop the other preview or set a different PORT.`);
+ else console.error(error);
+ process.exitCode=1;
 });

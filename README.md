@@ -1,6 +1,6 @@
 # Lunavia Travel & Tourism
 
-To test the new frontend-only `/admin` from the ZIP, follow [LOCAL-TEST.md](LOCAL-TEST.md). Use `npm run preview:vps`; the older `npm start` starts the legacy editor.
+To test the new frontend-only `/admin` from the ZIP, follow [LOCAL-TEST.md](LOCAL-TEST.md). Use `npm run preview:vps`; the terminal displays a random local test password. The older `npm start` starts the legacy editor. On the VPS, Nginx protects `/admin/` and publication with HTTPS and a password file.
 
 ## VPS frontend editor (no application backend)
 
