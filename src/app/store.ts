@@ -1,4 +1,5 @@
 import { Injectable, signal, effect, Directive, ElementRef, afterNextRender, OnDestroy } from '@angular/core';
+import { emptyContent, menuPaths, parseContent, type SiteContent } from './site-content';
 export type Lang = 'fr' | 'ar';
 export interface Trip {
  slug: string; name: string; nameAr: string; country: string; countryAr: string;
@@ -14,6 +15,20 @@ export class TravelStore {
  private timer?: ReturnType<typeof setTimeout>;
  constructor(){ effect(()=>{document.documentElement.lang=this.lang();document.documentElement.dir=this.lang()==='ar'?'rtl':'ltr';}); }
  private readonly overrides = signal<Record<string, Partial<Record<Lang,string>>>>({});
+ readonly siteContent=signal<SiteContent>(emptyContent());
+ async loadSiteContent(){
+  try{
+   const response=await fetch('/content/site.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+   if(response.ok)this.siteContent.set(parseContent(await response.json()));
+  }catch{ /* The bundled site remains readable if the file is temporarily unavailable. */ }
+ }
+ previewSiteContent(content:SiteContent){this.siteContent.set(parseContent(content,true));}
+ image(slot:string,fallback:string){return this.siteContent().images[slot]||fallback;}
+ price(slot:string,fr:string,ar:string){const pair=this.siteContent().prices[slot];return pair?pair[this.lang()]:this.text(fr,ar);}
+ menuItems(){return this.siteContent().menu.filter(item=>item.visible).map(item=>({...item,...menuPaths[item.id]}));}
+ menuLabel(id:string){const item=this.siteContent().menu.find(entry=>entry.id===id);return item?.[this.lang()]||'';}
+ menuVisible(id:string){return this.siteContent().menu.some(item=>item.id===id&&item.visible);}
+ galleryFor(trip:string){return this.siteContent().gallery.filter(item=>item.trip===trip);}
  async loadPublished(){
   try {
    const response=await fetch('/api/lunavia/content',{cache:'no-store',signal:AbortSignal.timeout(4000)});
@@ -24,7 +39,7 @@ export class TravelStore {
   } catch { /* The bundled translations are available offline. */ }
  }
  text(fr:string,ar:string){
-  const lang=this.lang(), saved=this.overrides()[JSON.stringify([fr,ar])]?.[lang];
+  const lang=this.lang(),key=JSON.stringify([fr,ar]),saved=this.siteContent().texts[key]?.[lang]??this.overrides()[key]?.[lang];
   return saved ?? (lang==='fr'?fr:ar);
  }
  setLang(lang:Lang){this.lang.set(lang);try{localStorage.setItem('lunavia-lang',lang);}catch{}}

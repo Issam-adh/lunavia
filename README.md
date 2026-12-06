@@ -1,5 +1,20 @@
 # Lunavia Travel & Tourism
 
+## VPS frontend editor (no application backend)
+
+Build the static site with `npm ci` followed by `npm --ignore-scripts run build:vps`. Serve `dist/` through HTTPS with the example [Nginx configuration](deploy/nginx-lunavia.conf.example). This build includes an Angular `/admin` editor for the French and Arabic site, a text catalogue and `content/site.json`. Nginx's standard WebDAV PUT module accepts updates to files; there is no custom API, database or application server for this editor.
+
+Prepare the VPS before the first deployment:
+
+1. Install Nginx with `http_dav_module` (`nginx -V`), TLS certificates, and an Apache-compatible password-file utility such as `htpasswd`. Create `/etc/nginx/lunavia-editors.htpasswd` with a unique, strong editor password. Keep this file outside the public web root.
+2. Copy `dist/` to `/var/www/lunavia/`, create `/var/www/lunavia/content/images/`, and allow the Nginx worker to write only `content/site.json` and `content/images/`. The parent directories must have traversal access. Restrict write access to the rest of the site.
+3. Replace the domain and certificate paths in the example, install it as an Nginx site, run `nginx -t`, and reload Nginx. Use HTTPS for the editor and publication.
+4. Open `/admin/`, sign in with the editor credentials, edit and preview the page, then click **Publier en un clic**. A browser prompt may request the same credentials when first writing to `/admin/publish/`. They are handled by the browser's HTTP authentication and are never placed in the site content file.
+
+Images are limited to JPEG, PNG or WebP under 2 MB each. The editor saves its draft in IndexedDB on that device. **Télécharger une sauvegarde** exports the draft as JSON so it can be imported on another device. Publication uploads new images and then replaces `content/site.json`, which visitors fetch on each page load. Menu destinations are fixed; the editor changes their order, labels and visibility. Copy changes apply wherever the same French/Arabic text pair is used. Consecutive editors are warned when the published revision changes; avoid simultaneous publishing from different devices.
+
+When deploying a new code release, preserve `content/site.json` and `content/images/`. For example, deploy application files separately and exclude those paths in your sync command. Keep a server backup of both so you can restore a prior publication. The Netlify deployment on `master` uses its own `build:netlify` and cannot accept WebDAV writes. The new `/admin` is for the VPS build.
+
 ## Netlify public frontend
 
 Netlify builds the public site from `master` with `npm --ignore-scripts run build:netlify` and publishes `dist`. This build keeps the destination pages, agency contact links, and social gallery. It omits editor assets, visitor reviews, and the server-backed gallery until those services are hosted. The full local and Sites builds continue to use `npm run build`.

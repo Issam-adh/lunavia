@@ -1,4 +1,4 @@
-<section class="guide-hero"><img [src]="local?'/images/tozeur.webp':'/images/istanbul.jpg'" alt="" width="1440" height="720"><div class="container">
+<section class="guide-hero"><img [src]="local?s.image('guide:tunisie','/images/tozeur.webp'):s.image('guide:international','/images/istanbul.jpg')" alt="" width="1440" height="720"><div class="container">
  <a routerLink="/" class="guide-back">{{s.text('Accueil','الرئيسية')}}</a>
  <h1>{{local?s.text('Découvrir la Tunisie','اكتشف تونس'):s.text('Voyager à l’international','سافر حول العالم')}}</h1>
  <p>{{local?s.text('De Tozeur aux rivages de la Méditerranée.','من توزر إلى شواطئ البحر المتوسّط.'):s.text('Un week-end à deux, un circuit en groupe ou un séjour en bord de mer.','عطلة قصيرة لشخصين أو جولة جماعية أو إقامة على الشاطئ.')}}</p>

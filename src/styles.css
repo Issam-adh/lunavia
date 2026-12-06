@@ -17,3 +17,7 @@
 .trip-card-bottom p{font-size:.875rem}.trip-duration,.trip-label,.eyebrow,.trip-finder>label>span:first-child,.trip-photo-caption>span,.mini-eyebrow,.inspiration-note,.footer-bottom,.catalog-results-heading,.contact-method small,.form-field>small,.sidebar-note,.inquiry-card>.small-note,.prepared-message>small{font-size:.75rem}
 .form-field input,.form-field textarea,.form-field .select-with-icon select,.search-field input{font-size:1rem}.form-explanation,.planner-heading p,.faq-list summary,.itinerary details>p,.detail-facts span{font-size:.875rem}.form-field input::placeholder,.form-field textarea::placeholder,.select-with-icon select{font-size:.875rem}
 @media(max-width:450px){.topline-inner>div{display:none}.topline-inner>span{font-size:.75rem}.hero-eyebrow{font-size:.65rem}.trip-finder .select-with-icon select{font-size:.8rem}.contact-method strong{font-size:.875rem}.contact-ribbon h2{line-height:1.3}}
+.detail-gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+.detail-gallery-grid figure{margin:0;border-radius:1rem;overflow:hidden;background:#f4f2ee}
+.detail-gallery-grid img{display:block;width:100%;height:220px;object-fit:cover}
+.detail-gallery-grid figcaption{padding:.75rem 1rem}

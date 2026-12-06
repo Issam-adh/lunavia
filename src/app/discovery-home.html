@@ -6,8 +6,8 @@
  </div>
 </section>
 <section class="container region-pair" [attr.aria-label]="s.text('Choisir un horizon','اختر وجهتك')">
- <a class="region-cover" routerLink="/tunisie"><img src="/images/chebika.webp" alt="" width="960" height="720" loading="lazy"><div><h2>{{s.text('Découvrir la Tunisie','اكتشف تونس')}}</h2><span>{{s.text('Explorer la Tunisie','استكشف تونس')}}</span></div></a>
- <a class="region-cover" routerLink="/international"><img src="/images/cappadocia.jpg" alt="" width="1000" height="720" loading="lazy"><div><h2>{{s.text('Voyager à l’international','سافر حول العالم')}}</h2><span>{{s.text('Explorer les voyages à l’étranger','استكشف الرحلات الخارجية')}}</span></div></a>
+ <a class="region-cover" routerLink="/tunisie"><img [src]="s.image('region:tunisie','/images/chebika.webp')" alt="" width="960" height="720" loading="lazy"><div><h2>{{s.text('Découvrir la Tunisie','اكتشف تونس')}}</h2><span>{{s.text('Explorer la Tunisie','استكشف تونس')}}</span></div></a>
+ <a class="region-cover" routerLink="/international"><img [src]="s.image('region:international','/images/cappadocia.jpg')" alt="" width="1000" height="720" loading="lazy"><div><h2>{{s.text('Voyager à l’international','سافر حول العالم')}}</h2><span>{{s.text('Explorer les voyages à l’étranger','استكشف الرحلات الخارجية')}}</span></div></a>
 </section>
 <section class="discovery-section"><div class="container">
  <h2>{{s.text('Voyages selon vos envies','رحلات على ذوقك')}}</h2>
@@ -15,7 +15,7 @@
 </div></section>
 <section class="offers-section discovery-section" id="offres"><div class="container">
  <h2>{{s.text('Offres et promotions','عروض وتخفيضات')}}</h2><p class="sample-note">{{s.text('Exemples de forfaits et de prix pour la présentation. Dates, disponibilités et inclusions sur devis.','نماذج باقات وأسعار للعرض. تُحدّد المواعيد والتوفّر والخدمات المشمولة في عرض السعر.')}}</p>
- <div class="offer-grid">@for(p of promos;track p.fr){<article><p class="offer-type"><app-icon [name]="p.icon"/>{{s.text(p.fr,p.ar)}}</p><h3>{{s.text(p.title,p.titleAr)}}</h3><p>{{s.text(p.desc,p.descAr)}}</p><strong>{{s.text(p.price,p.priceAr)}}</strong><a class="text-link" routerLink="/contact" [queryParams]="{destination:s.text(p.title,p.titleAr)}">{{s.text('Demander ce forfait','اطلب هذه الباقة')}}</a></article>}</div>
+ <div class="offer-grid">@for(p of promos;track p.fr;let i=$index){<article><p class="offer-type"><app-icon [name]="p.icon"/>{{s.text(p.fr,p.ar)}}</p><h3>{{s.text(p.title,p.titleAr)}}</h3><p>{{s.text(p.desc,p.descAr)}}</p><strong>{{s.price('offer:'+i,p.price,p.priceAr)}}</strong><a class="text-link" routerLink="/contact" [queryParams]="{destination:s.text(p.title,p.titleAr)}">{{s.text('Demander ce forfait','اطلب هذه الباقة')}}</a></article>}</div>
 </div></section>
 <section class="discovery-section" id="coup-doeil"><div class="container">
  <div class="discovery-heading"><h2>{{s.text('Coup d’œil','لمحة من الجريد')}}</h2><a class="text-link" routerLink="/tunisie" fragment="agenda">{{s.text('Voir le carnet du Sud','تصفّح دليل الجنوب')}}</a></div>
