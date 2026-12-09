@@ -1,4 +1,4 @@
-import { Injectable, signal, effect, Directive, ElementRef, afterNextRender, OnDestroy } from '@angular/core';
+import { Injectable, signal, effect, computed, Directive, ElementRef, afterNextRender, OnDestroy } from '@angular/core';
 import { emptyContent, menuPaths, parseContent, type SiteContent } from './site-content';
 export type Lang = 'fr' | 'ar';
 export interface Trip {
@@ -29,6 +29,17 @@ export class TravelStore {
  menuLabel(id:string){const item=this.siteContent().menu.find(entry=>entry.id===id);return item?.[this.lang()]||'';}
  menuVisible(id:string){return this.siteContent().menu.some(item=>item.id===id&&item.visible);}
  galleryFor(trip:string){return this.siteContent().gallery.filter(item=>item.trip===trip);}
+ private readonly activeTrips=computed<Trip[]>(()=>{
+  const entries=this.siteContent().destinations;
+  return entries===null?this.defaultTrips:entries.filter(item=>item.visible);
+ });
+ get trips():Trip[]{return this.activeTrips();}
+ activeFavoriteCount(){return this.favorites().filter(slug=>this.trips.some(t=>t.slug===slug)).length;}
+ featuredTrips(){
+  const entries=this.siteContent().destinations;
+  if(entries!==null)return entries.filter(item=>item.visible&&item.featured).slice(0,8);
+  return ['tozeur-sahara','istanbul','sidi-bou-said','omra'].flatMap(slug=>this.defaultTrips.filter(t=>t.slug===slug));
+ }
  async loadPublished(){
   try {
    const response=await fetch('/api/lunavia/content',{cache:'no-store',signal:AbortSignal.timeout(4000)});
@@ -73,7 +84,7 @@ export class TravelStore {
  facebook='https://www.facebook.com/share/1FRuAoEqbp/';
  agencyMaps='https://maps.app.goo.gl/SWYfZvRjhtC3eXrCA?g_st=ac';
  categories=[{id:'all',fr:'Toutes les envies',ar:'كل التجارب'},{id:'sahara',fr:'Sahara & nature',ar:'الصحراء والطبيعة'},{id:'culture',fr:'Culture & découverte',ar:'الثقافة والاكتشاف'},{id:'adventure',fr:'Aventure',ar:'المغامرة'},{id:'spirituel',fr:'Voyage spirituel',ar:'رحلة روحانية'},{id:'sea',fr:'Bord de mer',ar:'على شاطئ البحر'}];
- trips:Trip[]=[
+ readonly defaultTrips:Trip[]=[
   {slug:'omra',name:'Omra à La Mecque',nameAr:'العمرة في مكة المكرمة',country:'Arabie saoudite',countryAr:'المملكة العربية السعودية',tagline:'Un voyage de foi et de recueillement à préparer ensemble.',taglineAr:'رحلة إيمانية للاستعداد لها معًا.',description:'Préparez votre Omra à La Mecque avec Lunavia. Choisissez vos dates et votre durée, puis demandez les possibilités pour les vols, les transferts, les hôtels et les services inclus. Le programme et le tarif sont confirmés sur devis.',descriptionAr:'حضّر رحلتك لأداء العمرة في مكة المكرمة مع لونافيا. حدّد تواريخ السفر والمدة المطلوبة واسأل عن الرحلات الجوية والتنقلات والفنادق والخدمات المشمولة. يُؤكَّد البرنامج والسعر ضمن عرض خاص.',image:'/images/umrah.jpg',category:'spirituel',days:null,icon:'kaaba',aliases:['Umrah','Oumra','Omrah','Makkah','Mecca','مكة'],itinerary:[]},
   {slug:'tozeur-sahara',name:'Tozeur & le Sahara',nameAr:'توزر والصحراء',country:'Tunisie',countryAr:'تونس',tagline:'Là où le temps prend son temps.',taglineAr:'حيث يصبح للوقت معنى آخر.',description:'Des ruelles de la médina aux dunes dorées, imaginez une parenthèse entre oasis, lumière et grands espaces. Une invitation à découvrir le Sud tunisien à votre rythme.',descriptionAr:'من أزقة المدينة العتيقة إلى الكثبان الذهبية، تخيّل رحلة بين الواحات والنور والفضاءات الواسعة. دعوة لاكتشاف الجنوب التونسي على إيقاعك.',image:'/images/desert.jpg',category:'sahara',days:3,icon:'sun',itinerary:[
    {title:'Au rythme de l’oasis',titleAr:'على إيقاع الواحة',text:'Flâner dans les ruelles de Tozeur et prendre le temps de découvrir sa palmeraie.',textAr:'تجوّل في أزقة توزر واكتشف جمال واحة النخيل.'},

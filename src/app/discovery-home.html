@@ -2,7 +2,7 @@
  <div class="container">
   <div class="discovery-heading"><h2>{{s.text('Nos destinations les plus populaires','وجهاتنا الأكثر شعبية')}}</h2><a class="text-link" routerLink="/destinations">{{s.text('Tous les voyages','كل الرحلات')}}</a></div>
   <p class="sample-note">{{s.text('Tarifs de démonstration par personne. Demandez votre devis pour le prix de vos dates.','أسعار تجريبية للفرد. اطلب عرضاً لمعرفة السعر في مواعيدك.')}}</p>
-  <div class="trip-grid popular-grid">@for(t of popular;track t.slug){<app-trip-card [trip]="t"/>}</div>
+  <div class="trip-grid popular-grid">@for(t of popular();track t.slug){<app-trip-card [trip]="t"/>}</div>
  </div>
 </section>
 <section class="container region-pair" [attr.aria-label]="s.text('Choisir un horizon','اختر وجهتك')">

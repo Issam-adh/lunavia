@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TravelStore } from './store';
-import { emptyContent, imageSlots, isAsset, menuDefaults, parseContent, priceSlots, type GalleryImage, type MenuEntry, type SiteContent, type Translation } from './site-content';
+import { emptyContent, imageSlots, isAsset, isImageSource, menuDefaults, parseContent, priceSlots, type DestinationEntry, type GalleryImage, type SiteContent } from './site-content';
 
 type CatalogRow={id:string;fr:string;ar:string;groups:string[]};
 type DraftRecord={id:'draft';baseRevision:string;content:SiteContent};
@@ -49,8 +49,15 @@ function fromDataUrl(src:string){
 @Component({standalone:true,imports:[RouterLink],templateUrl:'./admin.html',styleUrl:'./admin.css'})
 export class AdminComponent implements OnInit {
  readonly s=inject(TravelStore);private router=inject(Router);
- readonly imageSlots=imageSlots;readonly priceSlots=priceSlots;readonly menuDefaults=menuDefaults;
+ readonly imageSlots=imageSlots.filter(slot=>!slot.key.startsWith('trip:'));
+ readonly priceSlots=priceSlots.filter(slot=>!slot.key.startsWith('trip:'));
+ readonly categories=this.s.categories.filter(c=>c.id!=='all');
  readonly content=signal<SiteContent>(emptyContent());readonly catalog=signal<CatalogRow[]>([]);
+ readonly destinations=computed<DestinationEntry[]>(()=>this.content().destinations??this.s.defaultTrips.map(t=>({...structuredClone(t),visible:true,featured:['tozeur-sahara','istanbul','sidi-bou-said','omra'].includes(t.slug)})));
+ readonly priceOptions=computed(()=>[...this.destinations().map(d=>({key:'trip:'+d.slug,label:d.name})),...this.priceSlots]);
+ readonly selectedSlug=signal('tozeur-sahara');
+ readonly selectedDestination=computed(()=>this.destinations().find(d=>d.slug===this.selectedSlug()));
+ newName='';newNameAr='';newCountry='';newCountryAr='';
  readonly search=signal('');readonly section=signal('all');readonly busy=signal(false);
  readonly message=signal('');readonly error=signal(false);
  readonly sections=computed(()=>[...new Set(this.catalog().flatMap(row=>row.groups))]);
@@ -66,6 +73,8 @@ export class AdminComponent implements OnInit {
    if(saved){this.baseRevision=saved.baseRevision;this.content.set(parseContent(saved.content,true));
     if(saved.baseRevision!==latest.revision)this.notice('Un nouveau contenu a été publié depuis ce brouillon. Rechargez le contenu avant de publier.',true);
    }else this.content.set(structuredClone(latest));
+   if(!this.destinations().some(d=>d.slug===this.selectedSlug()))this.selectedSlug.set(this.destinations()[0]?.slug??'');
+   if(!this.destinations().some(d=>d.slug===this.galleryTrip))this.galleryTrip=this.destinations()[0]?.slug??'';
    const response=await fetch('/content-catalog.json',{cache:'no-store'});
    if(response.ok){const rows=await response.json();if(Array.isArray(rows))this.catalog.set(rows);}
   }catch(e){this.notice(this.reason(e),true);}
@@ -73,6 +82,44 @@ export class AdminComponent implements OnInit {
  private reason(e:unknown){return e instanceof Error?e.message:'Opération impossible.';}
  private notice(text:string,error=false){this.message.set(text);this.error.set(error);}
  private change(update:(value:SiteContent)=>void){const value=structuredClone(this.content());update(value);this.content.set(value);this.notice('Modifications non publiées. Enregistrez le brouillon ou publiez.');}
+ private ensureDestinations(value:SiteContent){value.destinations??=structuredClone(this.destinations());return value.destinations;}
+ private slug(name:string){return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60).replace(/-$/,'');}
+ addDestination(){
+  const name=this.newName.trim(),nameAr=this.newNameAr.trim(),country=this.newCountry.trim(),countryAr=this.newCountryAr.trim();
+  const slug=this.slug(name);
+  if(!name||!nameAr||!country||!countryAr||!slug){this.notice('Renseignez le nom et le pays en français et en arabe.',true);return;}
+  if(this.destinations().some(d=>d.slug===slug)){this.notice('Une destination avec ce nom existe déjà.',true);return;}
+  if(this.destinations().length>=80){this.notice('Limite de 80 destinations atteinte.',true);return;}
+  const entry:DestinationEntry={slug,name,nameAr,country,countryAr,tagline:'',taglineAr:'',description:'',descriptionAr:'',
+   image:'/images/desert.jpg',category:'sahara',days:null,icon:'sun',itinerary:[],visible:false,featured:false};
+  this.change(d=>{this.ensureDestinations(d).push(entry);});this.selectedSlug.set(slug);this.galleryTrip=slug;
+  this.newName='';this.newNameAr='';this.newCountry='';this.newCountryAr='';
+  this.notice('Destination créée comme brouillon masqué. Complétez les descriptions et la photo avant de publier.');
+ }
+ destinationChange(slug:string,field:keyof DestinationEntry,value:string|boolean){this.change(d=>{
+  const item=this.ensureDestinations(d).find(t=>t.slug===slug);if(!item)return;
+  (item as unknown as Record<string,unknown>)[field]=value;
+  if(field==='category')item.icon=({sahara:'sun',culture:'compass',adventure:'spark',spirituel:'kaaba',sea:'sun'} as Record<string,string>)[String(value)]||'compass';
+ });}
+ destinationDays(slug:string,value:string){this.change(d=>{const item=this.ensureDestinations(d).find(t=>t.slug===slug);if(item)item.days=value===''?null:Number(value);});}
+ async destinationImage(slug:string,file:File|undefined){await this.setImage('trip:'+slug,file);}
+ moveDestination(slug:string,delta:number){const index=this.destinations().findIndex(t=>t.slug===slug),next=index+delta;
+  if(next<0||next>=this.destinations().length)return;
+  this.change(d=>{const entries=this.ensureDestinations(d),[item]=entries.splice(index,1);entries.splice(next,0,item);});
+ }
+ removeDestination(slug:string){const entry=this.destinations().find(t=>t.slug===slug);if(!entry)return;
+  if(!confirm(`Supprimer « ${entry.name} » du site et sa galerie ? Cette action reste dans le brouillon jusqu’à la publication.`))return;
+  this.change(d=>{d.destinations=this.ensureDestinations(d).filter(t=>t.slug!==slug);
+   delete d.images['trip:'+slug];delete d.prices['trip:'+slug];d.gallery=d.gallery.filter(g=>g.trip!==slug);
+  });
+  this.selectedSlug.set(this.destinations()[0]?.slug??'');this.galleryTrip=this.destinations()[0]?.slug??'';
+ }
+ addStep(slug:string){this.change(d=>{const item=this.ensureDestinations(d).find(t=>t.slug===slug);
+  if(item&&item.itinerary.length<12)item.itinerary.push({title:'',titleAr:'',text:'',textAr:''});});}
+ stepChange(slug:string,index:number,field:'title'|'titleAr'|'text'|'textAr',value:string){this.change(d=>{
+  const item=this.ensureDestinations(d).find(t=>t.slug===slug);if(item?.itinerary[index])item.itinerary[index][field]=value;
+ });}
+ removeStep(slug:string,index:number){this.change(d=>{this.ensureDestinations(d).find(t=>t.slug===slug)?.itinerary.splice(index,1);});}
  menuChange(index:number,field:'fr'|'ar'|'visible',value:string|boolean){this.change(d=>{(d.menu[index] as unknown as Record<string,unknown>)[field]=value;});}
  moveMenu(index:number,delta:number){const next=index+delta;if(next<0||next>=this.content().menu.length)return;
   this.change(d=>{const [item]=d.menu.splice(index,1);d.menu.splice(next,0,item);});}
@@ -85,6 +132,8 @@ export class AdminComponent implements OnInit {
  clearImage(key:string){this.change(d=>{delete d.images[key];});}
  async addGallery(file:File|undefined){
   try{
+   if(!this.destinations().some(d=>d.slug===this.galleryTrip))throw Error('Choisissez une destination existante.');
+   if(this.content().gallery.length>=30)throw Error('La galerie est limitée à 30 photos.');
    if(!file||!this.galleryFr.trim()||!this.galleryAr.trim())throw Error('Ajoutez une image et ses deux légendes.');
    const src=await toDataUrl(file),entry:GalleryImage={id:crypto.randomUUID().replaceAll('-',''),trip:this.galleryTrip,fr:this.galleryFr.trim(),ar:this.galleryAr.trim(),src};
    this.change(d=>{d.gallery.push(entry);});this.galleryFr='';this.galleryAr='';
@@ -99,11 +148,18 @@ export class AdminComponent implements OnInit {
  });}
  async saveDraft(){try{const content=parseContent(this.content(),true);await storeDraft({id:'draft',baseRevision:this.baseRevision,content});this.notice('Brouillon enregistré dans ce navigateur.');}catch(e){this.notice(this.reason(e),true);}}
  preview(){try{this.s.previewSiteContent(this.content());void this.router.navigate(['/']);}catch(e){this.notice(this.reason(e),true);}}
- reset(){this.baseRevision=this.s.siteContent().revision;this.content.set(structuredClone(this.s.siteContent()));this.notice('Contenu publié rechargé. Enregistrez le brouillon pour remplacer la copie locale.');}
+ async reset(){try{
+  const response=await fetch('/content/site.json',{cache:'no-store'});if(!response.ok)throw Error('Contenu publié indisponible.');
+  const latest=parseContent(await response.json());this.baseRevision=latest.revision;this.content.set(latest);this.s.previewSiteContent(latest);
+  this.selectedSlug.set(this.destinations()[0]?.slug??'');this.galleryTrip=this.destinations()[0]?.slug??'';
+  this.notice('Contenu publié rechargé. Enregistrez le brouillon pour remplacer la copie locale.');
+ }catch(e){this.notice(this.reason(e),true);}}
  async importFile(file:File|undefined){if(!file)return;try{
   if(file.size>24_000_000)throw Error('Fichier trop volumineux.');
   const content=parseContent(JSON.parse(await file.text()),true);this.content.set(content);
-  this.baseRevision=this.s.siteContent().revision;this.notice('Fichier importé. Vérifiez le contenu avant de publier.');
+  this.baseRevision=this.s.siteContent().revision;
+  this.selectedSlug.set(this.destinations()[0]?.slug??'');this.galleryTrip=this.destinations()[0]?.slug??'';
+  this.notice('Fichier importé. Vérifiez le contenu avant de publier.');
  }catch(e){this.notice(this.reason(e),true);}}
  exportFile(){try{
   const content=parseContent(this.content(),true),blob=new Blob([JSON.stringify(content,null,2)],{type:'application/json'});
@@ -119,7 +175,7 @@ export class AdminComponent implements OnInit {
    if(latest.revision!==this.baseRevision)throw Error('Le site a changé depuis ce brouillon. Rechargez le contenu avant de publier.');
    const ready=structuredClone(draft),uploaded=new Map<string,string>();
    const upload=async(src:string)=>{
-    if(isAsset(src))return src;
+    if(isAsset(src)||isImageSource(src))return src;
     const found=uploaded.get(src);if(found)return found;
     const image=fromDataUrl(src),path=`/content/images/${crypto.randomUUID().replaceAll('-','')}.${image.ext}`;
     const response=await fetch(path.replace('/content/images/','/admin/publish/images/'),{method:'PUT',headers:{'Content-Type':image.mime},body:image.bytes,credentials:'same-origin'});
@@ -129,6 +185,7 @@ export class AdminComponent implements OnInit {
    this.notice('Envoi des images en cours…');
    for(const key of Object.keys(ready.images))ready.images[key]=await upload(ready.images[key]);
    for(const item of ready.gallery)item.src=await upload(item.src);
+   for(const item of ready.destinations??[])item.image=await upload(item.image);
    ready.revision=crypto.randomUUID();parseContent(ready);
    this.notice('Publication du contenu en cours…');
    const response=await fetch('/admin/publish/site.json',{method:'PUT',headers:{'Content-Type':'application/json'},

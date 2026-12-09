@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TravelStore } from './store';
 import { IconComponent } from './icon';
@@ -8,7 +8,7 @@ import { guides, journal, landscapes, localStories, promotions, themes, whyUs } 
 @Component({selector:'app-discovery-home',standalone:true,imports:[RouterLink,IconComponent,TripCardComponent],templateUrl:'./discovery-home.html'})
 export class DiscoveryHomeComponent {
   s=inject(TravelStore);
-  popular=['tozeur-sahara','istanbul','sidi-bou-said','omra'].map(slug=>this.s.trips.find(t=>t.slug===slug)!);
+  popular=computed(()=>this.s.featuredTrips());
   themes=themes; promos=promotions; news=[journal[0],journal[2]];
 }
 
@@ -16,7 +16,7 @@ export class DiscoveryHomeComponent {
 export class GuideComponent {
   s=inject(TravelStore);
   local=inject(ActivatedRoute).snapshot.data['region']==='tunisie';
-  ideas=guides.filter(x=>x.region===(this.local?'tunisie':'international'));
+  ideas=computed(()=>guides.filter(x=>x.region===(this.local?'tunisie':'international')&&(!x.trip||this.s.trips.some(t=>t.slug===x.trip))));
   stories=localStories; journal=journal; landscapes=landscapes;
 }
 

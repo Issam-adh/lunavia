@@ -4,7 +4,7 @@
  <p>{{local?s.text('De Tozeur aux rivages de la Méditerranée.','من توزر إلى شواطئ البحر المتوسّط.'):s.text('Un week-end à deux, un circuit en groupe ou un séjour en bord de mer.','عطلة قصيرة لشخصين أو جولة جماعية أو إقامة على الشاطئ.')}}</p>
 </div></section>
 <section class="discovery-section"><div class="container"><h2>{{local?s.text('Les régions et leurs particularités','جهات تونس وما يميّزها'):s.text('Choisissez votre horizon','اختر وجهتك القادمة')}}</h2>
- <div class="guide-ideas">@for(g of ideas;track g.id){<article><h3>{{s.text(g.fr,g.ar)}}</h3><p>{{s.text(g.desc,g.descAr)}}</p><a class="text-link" [routerLink]="g.trip?['/voyage',g.trip]:['/contact']" [queryParams]="g.trip?null:{destination:s.text(g.fr,g.ar)}">{{g.trip?s.text('Découvrir','اكتشف'):s.text('Composer mon voyage','خطّط لرحلتي')}}</a></article>}</div>
+ <div class="guide-ideas">@for(g of ideas();track g.id){<article><h3>{{s.text(g.fr,g.ar)}}</h3><p>{{s.text(g.desc,g.descAr)}}</p><a class="text-link" [routerLink]="g.trip?['/voyage',g.trip]:['/contact']" [queryParams]="g.trip?null:{destination:s.text(g.fr,g.ar)}">{{g.trip?s.text('Découvrir','اكتشف'):s.text('Composer mon voyage','خطّط لرحلتي')}}</a></article>}</div>
 </div></section>
 @if(local){
  <section class="local-feature discovery-section"><div class="container"><img src="/images/medina.webp" [alt]="s.text('L’entrée de la vieille ville de Tozeur','مدخل مدينة توزر العتيقة')" loading="lazy" width="1000" height="750"><div><h2>{{s.text('Tozeur, au cœur du désert','توزر في قلب الصحراء')}}</h2>

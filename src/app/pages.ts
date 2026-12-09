@@ -42,10 +42,11 @@ export class DestinationsComponent {
  private matches(...values:string[]){const words=this.fold(this.search()).split(' '),haystack=this.fold(values.join(' '));return words.every(word=>haystack.includes(word));}
  private ideaMatches(g:typeof guides[number]){return this.matches(g.fr,g.ar,g.desc,g.descAr,g.region==='tunisie'?'Tunisie تونس':'International الخارج');}
  maxDays=computed(()=>{const r=this.request();return r.start&&r.end?daysBetween(r.start,r.end):null;});
+ countryOptions=computed(()=>[...new Map(this.s.trips.filter(t=>t.country!=='Tunisie').map(t=>[t.country,{fr:t.country,ar:t.countryAr}])).values()]);
  results=computed(()=>this.s.trips.filter(t=>{
   const g=guides.find(i=>i.trip===t.slug),country=this.country(),duration=this.maxDays();
   return (this.category()==='all'||t.category===this.category())&&
-   (country==='all'||(country==='international'?t.country!=='Tunisie':country==='tunisie'?t.country==='Tunisie':(country==='turquie'&&t.country==='Turquie'||country==='arabie-saoudite'&&t.country==='Arabie saoudite')))&&
+   (country==='all'||(country==='international'?t.country!=='Tunisie':country==='tunisie'?t.country==='Tunisie':country===t.country||country==='turquie'&&t.country==='Turquie'||country==='arabie-saoudite'&&t.country==='Arabie saoudite'))&&
    (!this.onlyFavorites()||this.s.favorites().includes(t.slug))&&(!this.theme()||!!g?.themes.includes(this.theme()))&&
    (!duration||t.days===null||t.days<=duration)&&
    (this.matches(t.name,t.nameAr,this.s.text(t.name,t.nameAr),t.country,t.countryAr,...(t.aliases??[]))||!!g&&this.ideaMatches(g));
