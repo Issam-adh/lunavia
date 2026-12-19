@@ -2,6 +2,10 @@ export type Translation = { fr: string; ar: string };
 export type MenuId = 'home' | 'destinations' | 'tunisie' | 'international' | 'services' | 'agence' | 'contact';
 export type MenuEntry = Translation & { id: MenuId; visible: boolean };
 export type GalleryImage = Translation & { id: string; trip: string; src: string };
+export type ContactSettings = {
+ phonePrimary:string; phoneSecondary:string; whatsappNumber:string; email:string;
+ hours:Translation;
+};
 export interface DestinationEntry {
  slug:string; name:string; nameAr:string; country:string; countryAr:string;
  tagline:string; taglineAr:string; description:string; descriptionAr:string;
@@ -14,6 +18,7 @@ export interface SiteContent {
  prices: Record<string, Translation>; images: Record<string, string>;
  gallery: GalleryImage[]; texts: Record<string, Partial<Translation>>;
  destinations: DestinationEntry[]|null;
+ contact:ContactSettings;
 }
 export const menuDefaults: MenuEntry[] = [
  {id:'home',fr:'Accueil',ar:'الرئيسية',visible:true},
@@ -51,13 +56,20 @@ export const priceSlots = [
  {key:'offer:1',label:'Offre · Hammamet'},
  {key:'offer:2',label:'Offre · Istanbul'}
 ] as const;
-export const emptyContent=():SiteContent=>({version:1,revision:'initial',menu:menuDefaults.map(item=>({...item})),prices:{},images:{},gallery:[],texts:{},destinations:null});
+export const contactDefaults:ContactSettings={
+ phonePrimary:'+216 29 783 093',phoneSecondary:'+216 29 405 483',whatsappNumber:'+216 29 783 093',
+ email:'Contact.lunaviatravel@gmail.com',
+ hours:{fr:'Contactez l’agence pour les horaires.',ar:'اتصل بالوكالة لمعرفة أوقات العمل.'}
+};
+export const emptyContent=():SiteContent=>({version:1,revision:'initial',menu:menuDefaults.map(item=>({...item})),prices:{},images:{},gallery:[],texts:{},destinations:null,contact:structuredClone(contactDefaults)});
 const asset=/^\/content\/images\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const bundledImage=/^\/images\/[a-zA-Z0-9._-]+\.(?:jpg|png|webp)$/;
 const draftImage=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 export const isAsset=(src:unknown,draft=false)=>typeof src==='string'&&(asset.test(src)||(draft&&src.length<=2_800_000&&draftImage.test(src)));
 export const isImageSource=(src:unknown,draft=false)=>isAsset(src,draft)||(typeof src==='string'&&bundledImage.test(src));
 const string=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=max;
+const editable=(v:unknown,max:number,required:boolean)=>typeof v==='string'&&v.trim().length<=max&&(!required||v.trim().length>0);
+const phone=(v:unknown,optional=false)=>typeof v==='string'&&(optional&&v.trim()===''||/^\+[1-9](?:[ .-]?\d){7,14}$/.test(v.trim())&&v.replace(/\D/g,'').length<=15);
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const categories=new Set(['sahara','culture','adventure','spirituel','sea']);
 const icons=new Set(['sun','compass','spark','kaaba']);
@@ -66,11 +78,19 @@ export function parseContent(value:unknown,draft=false):SiteContent {
  const v=value as Record<string,unknown>,result=emptyContent();
  if(v.version!==1||typeof v.revision!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(v.revision))throw Error('Version de contenu invalide.');
  result.revision=v.revision;
+ if(v.contact!==undefined){
+  const c=v.contact as ContactSettings;
+  if(!c||typeof c!=='object'||Array.isArray(c)||!phone(c.phonePrimary)||!phone(c.phoneSecondary,true)||
+     !phone(c.whatsappNumber)||typeof c.email!=='string'||!/^\S+@\S+\.\S+$/.test(c.email.trim())||c.email.length>254||
+     !c.hours||!editable(c.hours.fr,160,draft===false)||!editable(c.hours.ar,160,draft===false))throw Error('Coordonnées de l’agence invalides.');
+  result.contact={phonePrimary:c.phonePrimary.trim(),phoneSecondary:c.phoneSecondary.trim(),whatsappNumber:c.whatsappNumber.trim(),
+   email:c.email.trim(),hours:{fr:c.hours.fr.trim(),ar:c.hours.ar.trim()}};
+ }
  if(!Array.isArray(v.menu)||v.menu.length!==menuDefaults.length)throw Error('Menu incomplet.');
  const ids=new Set<string>();
  result.menu=v.menu.map((entry:unknown)=>{
   const m=entry as MenuEntry;
-  if(!m||!menuDefaults.some(item=>item.id===m.id)||ids.has(m.id)||typeof m.visible!=='boolean'||!string(m.fr,50)||!string(m.ar,50))throw Error('Entrée de menu invalide.');
+  if(!m||!menuDefaults.some(item=>item.id===m.id)||ids.has(m.id)||typeof m.visible!=='boolean'||!editable(m.fr,50,!draft)||!editable(m.ar,50,!draft))throw Error('Entrée de menu invalide.');
   ids.add(m.id);return {id:m.id,fr:m.fr.trim(),ar:m.ar.trim(),visible:m.visible};
  });
  if(!result.menu.some(m=>m.id==='home'&&m.visible))throw Error('L’accueil doit rester visible.');
@@ -80,8 +100,8 @@ export function parseContent(value:unknown,draft=false):SiteContent {
   result.destinations=v.destinations.map((entry:unknown)=>{
    const d=entry as DestinationEntry;
    if(!d||typeof d.slug!=='string'||d.slug.length>60||!slugPattern.test(d.slug)||slugs.has(d.slug)||
-      !string(d.name,100)||!string(d.nameAr,100)||!string(d.country,80)||!string(d.countryAr,80)||
-      !string(d.tagline,220)||!string(d.taglineAr,220)||!string(d.description,3000)||!string(d.descriptionAr,3000)||
+      !editable(d.name,100,!draft&&d.visible)||!editable(d.nameAr,100,!draft&&d.visible)||!editable(d.country,80,!draft&&d.visible)||!editable(d.countryAr,80,!draft&&d.visible)||
+      !editable(d.tagline,220,!draft&&d.visible)||!editable(d.taglineAr,220,!draft&&d.visible)||!editable(d.description,3000,!draft&&d.visible)||!editable(d.descriptionAr,3000,!draft&&d.visible)||
       !isImageSource(d.image,draft)||!categories.has(d.category)||!icons.has(d.icon)||
       (d.days!==null&&(!Number.isInteger(d.days)||d.days<1||d.days>60))||
       typeof d.visible!=='boolean'||typeof d.featured!=='boolean'||
@@ -89,7 +109,7 @@ export function parseContent(value:unknown,draft=false):SiteContent {
       !Array.isArray(d.itinerary)||d.itinerary.length>12)throw Error('Destination invalide : '+(d?.slug??''));
    slugs.add(d.slug);
    const itinerary=d.itinerary.map(day=>{
-    if(!day||!string(day.title,160)||!string(day.titleAr,160)||!string(day.text,1500)||!string(day.textAr,1500))throw Error('Étape de voyage invalide : '+d.slug);
+    if(!day||!editable(day.title,160,!draft&&d.visible)||!editable(day.titleAr,160,!draft&&d.visible)||!editable(day.text,1500,!draft&&d.visible)||!editable(day.textAr,1500,!draft&&d.visible))throw Error('Étape de voyage invalide : '+d.slug);
     return {title:day.title.trim(),titleAr:day.titleAr.trim(),text:day.text.trim(),textAr:day.textAr.trim()};
    });
    return {slug:d.slug,name:d.name.trim(),nameAr:d.nameAr.trim(),country:d.country.trim(),countryAr:d.countryAr.trim(),
@@ -102,7 +122,7 @@ export function parseContent(value:unknown,draft=false):SiteContent {
   imageSlots.some(slot=>slot.key==='trip:'+slug):result.destinations.some(d=>d.slug===slug);
  if(!v.prices||typeof v.prices!=='object'||Array.isArray(v.prices))throw Error('Prix invalides.');
  for(const [key,p] of Object.entries(v.prices as Record<string,Translation>)){
-  if(!(priceSlots.some(slot=>slot.key===key&&!key.startsWith('trip:'))||key.startsWith('trip:')&&allowedTrip(key.slice(5)))||!p||!string(p.fr,100)||!string(p.ar,100))throw Error('Prix invalide : '+key);
+  if(!(priceSlots.some(slot=>slot.key===key&&!key.startsWith('trip:'))||key.startsWith('trip:')&&allowedTrip(key.slice(5)))||!p||!editable(p.fr,100,!draft)||!editable(p.ar,100,!draft))throw Error('Prix invalide : '+key);
   result.prices[key]={fr:p.fr.trim(),ar:p.ar.trim()};
  }
  if(!v.images||typeof v.images!=='object'||Array.isArray(v.images))throw Error('Images invalides.');
@@ -115,7 +135,7 @@ export function parseContent(value:unknown,draft=false):SiteContent {
  result.gallery=v.gallery.map((entry:unknown)=>{
   const g=entry as GalleryImage;
   if(!g||typeof g.id!=='string'||!/^[a-f0-9]{32}$/.test(g.id)||galleryIds.has(g.id)||
-    !allowedTrip(g.trip)||!isAsset(g.src,draft)||!string(g.fr,160)||!string(g.ar,160))throw Error('Photo de galerie invalide.');
+    !allowedTrip(g.trip)||!isAsset(g.src,draft)||!editable(g.fr,160,!draft)||!editable(g.ar,160,!draft))throw Error('Photo de galerie invalide.');
   galleryIds.add(g.id);return {id:g.id,trip:g.trip,src:g.src,fr:g.fr.trim(),ar:g.ar.trim()};
  });
  if(!v.texts||typeof v.texts!=='object'||Array.isArray(v.texts)||Object.keys(v.texts).length>600)throw Error('Textes invalides.');
@@ -123,7 +143,7 @@ export function parseContent(value:unknown,draft=false):SiteContent {
   let pair:unknown;try{pair=JSON.parse(key);}catch{throw Error('Clé de texte invalide.');}
   if(!Array.isArray(pair)||pair.length!==2||pair.some(x=>typeof x!=='string'||x.length>3000)||!p||typeof p!=='object'||Array.isArray(p))throw Error('Texte invalide.');
   const safe:Partial<Translation>={};
-  for(const lang of ['fr','ar'] as const)if(p[lang]!==undefined){if(!string(p[lang],3000))throw Error('Texte vide.');safe[lang]=p[lang]!.trim();}
+  for(const lang of ['fr','ar'] as const)if(p[lang]!==undefined){if(!editable(p[lang],3000,!draft))throw Error('Texte vide.');safe[lang]=p[lang]!.trim();}
   if(Object.keys(safe).length)result.texts[key]=safe;
  }
  return result;

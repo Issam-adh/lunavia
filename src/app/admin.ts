@@ -126,6 +126,8 @@ export class AdminComponent implements OnInit {
  priceValue(key:string,lang:'fr'|'ar'){return this.content().prices[key]?.[lang]??'';}
  priceChange(key:string,lang:'fr'|'ar',value:string){this.change(d=>{d.prices[key]??={fr:'',ar:''};d.prices[key][lang]=value;});}
  clearPrice(key:string){this.change(d=>{delete d.prices[key];});}
+ contactChange(field:'phonePrimary'|'phoneSecondary'|'whatsappNumber'|'email',value:string){this.change(d=>{d.contact[field]=value;});}
+ hoursChange(lang:'fr'|'ar',value:string){this.change(d=>{d.contact.hours[lang]=value;});}
  imageUrl(key:string,fallback:string){return this.content().images[key]||fallback;}
  async setImage(key:string,file:File|undefined){if(!file)return;
   try{const src=await toDataUrl(file);this.change(d=>{d.images[key]=src;});}catch(e){this.notice(this.reason(e),true);}}

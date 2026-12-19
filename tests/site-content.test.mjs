@@ -30,8 +30,28 @@ const destination=(slug='lisbonne')=>({slug,name:'Lisbonne',nameAr:'لشبونة
  image:'/images/desert.jpg',category:'culture',days:4,icon:'compass',visible:true,featured:true,itinerary:[]});
 
 test('old published content stays valid and falls back to bundled destinations',()=>{
- const old=emptyContent();delete old.destinations;
+ const old=emptyContent();delete old.destinations;delete old.contact;
  assert.equal(parseContent(old).destinations,null);
+ assert.equal(parseContent(old).contact.whatsappNumber,'+216 29 783 093');
+});
+
+test('a new hidden destination can be saved incomplete, but cannot go live incomplete',()=>{
+ const content=emptyContent();content.destinations=[{...destination(),visible:false,featured:false,tagline:'',taglineAr:'',description:'',descriptionAr:''}];
+ assert.equal(parseContent(content,true).destinations[0].visible,false);
+ assert.equal(parseContent(content).destinations[0].visible,false);
+ content.destinations[0].visible=true;
+ assert.equal(parseContent(content,true).destinations[0].visible,true);
+ assert.throws(()=>parseContent(content),/Destination invalide/);
+});
+
+test('contact settings validate phone, WhatsApp, email and bilingual hours',()=>{
+ const content=emptyContent();
+ content.contact={phonePrimary:'+216 29 783 093',phoneSecondary:'',whatsappNumber:'+216 29 405 483',email:'hello@example.com',hours:{fr:'Lun.–sam. 9 h–18 h',ar:'الاثنين–السبت 9–18'}};
+ assert.deepEqual(parseContent(content).contact,content.contact);
+ content.contact.whatsappNumber='https://evil.example/';
+ assert.throws(()=>parseContent(content),/Coordonnées/);
+ content.contact.whatsappNumber='+216 29 405 483';content.contact.hours.ar='';
+ assert.throws(()=>parseContent(content),/Coordonnées/);
 });
 
 test('new destinations support their own prices, images and gallery',()=>{

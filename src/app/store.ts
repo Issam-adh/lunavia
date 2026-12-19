@@ -77,10 +77,13 @@ export class TravelStore {
    this.reviews.set(data.reviews);this.gallery.set(data.media);this.instagram.set(data.instagram||'https://www.instagram.com/lunaviatraveltourism/');this.communityStatus.set('ready');
   }catch{this.communityStatus.set('error');}
  }
- officeHours(){return this.text('Lun.–sam. 09 h–18 h · horaires de démonstration','الاثنين–السبت 09:00–18:00 · أوقات تجريبية');}
- agencyEmail='Contact.lunaviatravel@gmail.com';
- phone='+216 29 783 093';
- whatsapp='https://wa.me/21629783093';
+ officeHours(){const hours=this.siteContent().contact.hours;return hours[this.lang()];}
+ get agencyEmail(){return this.siteContent().contact.email;}
+ get phone(){return this.siteContent().contact.phonePrimary;}
+ get phoneSecondary(){return this.siteContent().contact.phoneSecondary;}
+ get phoneHref(){return 'tel:+'+this.phone.replace(/\D/g,'');}
+ get phoneSecondaryHref(){return 'tel:+'+this.phoneSecondary.replace(/\D/g,'');}
+ get whatsapp(){return 'https://wa.me/'+this.siteContent().contact.whatsappNumber.replace(/\D/g,'');}
  facebook='https://www.facebook.com/share/1FRuAoEqbp/';
  agencyMaps='https://maps.app.goo.gl/SWYfZvRjhtC3eXrCA?g_st=ac';
  categories=[{id:'all',fr:'Toutes les envies',ar:'كل التجارب'},{id:'sahara',fr:'Sahara & nature',ar:'الصحراء والطبيعة'},{id:'culture',fr:'Culture & découverte',ar:'الثقافة والاكتشاف'},{id:'adventure',fr:'Aventure',ar:'المغامرة'},{id:'spirituel',fr:'Voyage spirituel',ar:'رحلة روحانية'},{id:'sea',fr:'Bord de mer',ar:'على شاطئ البحر'}];

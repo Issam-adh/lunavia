@@ -9,6 +9,7 @@ import { guides, journal, landscapes, localStories, promotions, themes, whyUs } 
 export class DiscoveryHomeComponent {
   s=inject(TravelStore);
   popular=computed(()=>this.s.featuredTrips());
+  promosVisible=computed(()=>promotions.some((_,i)=>!!this.s.siteContent().prices['offer:'+i]));
   themes=themes; promos=promotions; news=[journal[0],journal[2]];
 }
 

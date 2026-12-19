@@ -36,18 +36,10 @@ export const guides: GuideIdea[] = [
 ];
 
 export const promotions = [
-  {icon:'sun',fr:'Offre du moment',ar:'عرض الفترة',title:'Oasis et dunes de Tozeur',titleAr:'واحات توزر وكثبانها',desc:'Deux jours autour de Tozeur, entre palmeraie et découverte du désert.',descAr:'يومان حول توزر بين واحة النخيل واكتشاف الصحراء.',price:'390 TND / personne',priceAr:'390 د.ت للفرد'},
-  {icon:'hotel',fr:'Forfait tout inclus',ar:'إقامة شاملة',title:'En famille à Hammamet',titleAr:'عطلة عائلية في الحمامات',desc:'Trois nuits en hôtel avec repas. Les prestations comprises sont à préciser sur le devis.',descAr:'ثلاث ليالٍ في فندق مع وجبات. تُحدّد الخدمات المشمولة في عرض السعر.',price:'690 TND / personne',priceAr:'690 د.ت للفرد'},
-  {icon:'clock',fr:'Dernière minute',ar:'اللحظة الأخيرة',title:'Quelques jours à Istanbul',titleAr:'أيام في إسطنبول',desc:'Quatre jours pour parcourir les marchés et les rives du Bosphore. Départ et places à confirmer.',descAr:'أربعة أيام بين الأسواق وضفاف البوسفور. موعد الانطلاق والمقاعد يُؤكّدان مع الوكالة.',price:'1 290 TND / personne',priceAr:'1,290 د.ت للفرد'}
+  {icon:'sun',fr:'Offre du moment',ar:'عرض الفترة',title:'Oasis et dunes de Tozeur',titleAr:'واحات توزر وكثبانها',desc:'Deux jours autour de Tozeur, entre palmeraie et découverte du désert.',descAr:'يومان حول توزر بين واحة النخيل واكتشاف الصحراء.'},
+  {icon:'hotel',fr:'Forfait tout inclus',ar:'إقامة شاملة',title:'En famille à Hammamet',titleAr:'عطلة عائلية في الحمامات',desc:'Trois nuits en hôtel avec repas. Les prestations comprises sont à préciser sur le devis.',descAr:'ثلاث ليالٍ في فندق مع وجبات. تُحدّد الخدمات المشمولة في عرض السعر.'},
+  {icon:'clock',fr:'Dernière minute',ar:'اللحظة الأخيرة',title:'Quelques jours à Istanbul',titleAr:'أيام في إسطنبول',desc:'Quatre jours pour parcourir les marchés et les rives du Bosphore. Départ et places à confirmer.',descAr:'أربعة أيام بين الأسواق وضفاف البوسفور. موعد الانطلاق والمقاعد يُؤكّدان مع الوكالة.'}
 ];
-
-export const popularPrices:Record<string,{fr:string;ar:string}> = {
-  'omra': {fr:'À partir de 2 490 TND / pers.',ar:'ابتداءً من 2,490 د.ت للفرد'},
-  'tozeur-sahara': {fr:'À partir de 590 TND / pers.',ar:'ابتداءً من 590 د.ت للفرد'},
-  'istanbul': {fr:'À partir de 1 490 TND / pers.',ar:'ابتداءً من 1,490 د.ت للفرد'},
-  'sidi-bou-said': {fr:'À partir de 320 TND / pers.',ar:'ابتداءً من 320 د.ت للفرد'},
-  'cappadoce': {fr:'À partir de 1 790 TND / pers.',ar:'ابتداءً من 1,790 د.ت للفرد'}
-};
 
 export const journal = [
   {id:'festival',kind:'Festival',kindAr:'مهرجان',fr:'Festival international des oasis',ar:'المهرجان الدولي للواحات',when:'22–26 décembre 2026 · Tozeur',whenAr:'22–26 ديسمبر 2026 · توزر',desc:'La 47ᵉ édition met la culture oasienne à l’honneur. Demandez à l’agence le programme détaillé avant d’organiser votre visite.',descAr:'تحتفي الدورة السابعة والأربعون بثقافة الواحات. اطلب البرنامج المفصّل من الوكالة قبل ترتيب زيارتك.',source:'https://www.webmanagercenter.com/2026/11/28/578025/festival-des-oasis-de-tozeur-cinq-jours-de-festivites-du-22-au-26-decembre/'},
