@@ -1,7 +1,19 @@
+const journal = [
+  {id:'festival',kind:'Festival',kindAr:'مهرجان',fr:'Festival international des oasis',ar:'المهرجان الدولي للواحات',when:'22–26 décembre 2026 · Tozeur',whenAr:'22–26 ديسمبر 2026 · توزر',desc:'La 47ᵉ édition met la culture oasienne à l’honneur. Demandez à l’agence le programme détaillé avant d’organiser votre visite.',descAr:'تحتفي الدورة السابعة والأربعون بثقافة الواحات. اطلب البرنامج المفصّل من الوكالة قبل ترتيب زيارتك.',source:'https://www.webmanagercenter.com/2026/11/28/578025/festival-des-oasis-de-tozeur-cinq-jours-de-festivites-du-22-au-26-decembre/'},
+  {id:'douz-festival',kind:'Traditions',kindAr:'تقاليد',fr:'Festival international du Sahara',ar:'المهرجان الدولي للصحراء',when:'Décembre 2026 · Douz · dates à confirmer',whenAr:'ديسمبر 2026 · دوز · تُؤكَّد الأيام لاحقاً',desc:'Un rendez-vous autour de la culture nomade, de la poésie populaire et des traditions équestres. Vérifiez le calendrier final avant le départ.',descAr:'موعد مع الثقافة البدوية والشعر الشعبي وتقاليد الفروسية. تحقّق من الروزنامة النهائية قبل السفر.',source:'https://news.gnet.tn/douz-les-preparatifs-de-la-58eme-edition-du-festival-international-du-sahara-demarrent/'},
+  {id:'itineraire',kind:'Idée de circuit',kindAr:'فكرة لمسار',fr:'De la palmeraie aux oasis de montagne',ar:'من بساتين النخيل إلى الواحات الجبلية',when:'Tozeur · Chebika · Midès',whenAr:'توزر · الشبيكة · ميداس',desc:'Notre parcours à composer relie les briques du vieux Tozeur, la source de Chebika et les falaises de Midès.',descAr:'مسار يمكن تخصيصه يجمع آجر توزر القديمة ومنبع الشبيكة ومنحدرات ميداس.',source:''}
+];
 export type Translation = { fr: string; ar: string };
 export type MenuId = 'home' | 'destinations' | 'tunisie' | 'international' | 'services' | 'agence' | 'contact';
 export type MenuEntry = Translation & { id: MenuId; visible: boolean };
 export type GalleryImage = Translation & { id: string; trip: string; src: string };
+export type NewsEntry = Translation & {
+ id:string; kind:string; kindAr:string; when:string; whenAr:string;
+ desc:string; descAr:string; source:string; image:string; visible:boolean; featured:boolean;
+};
+export const defaultNews=():NewsEntry[]=>journal.map(entry=>({...entry,
+ image:entry.id==='festival'?'/images/medina.webp':'/images/tozeur.webp',
+ visible:!['festival','douz-festival'].includes(entry.id),featured:['festival','itineraire'].includes(entry.id)}));
 export type ContactSettings = {
  phonePrimary:string; phoneSecondary:string; whatsappNumber:string; email:string;
  hours:Translation;
@@ -19,6 +31,7 @@ export interface SiteContent {
  gallery: GalleryImage[]; texts: Record<string, Partial<Translation>>;
  destinations: DestinationEntry[]|null;
  contact:ContactSettings;
+ news:NewsEntry[]|null;
 }
 export const menuDefaults: MenuEntry[] = [
  {id:'home',fr:'Accueil',ar:'الرئيسية',visible:true},
@@ -61,7 +74,7 @@ export const contactDefaults:ContactSettings={
  email:'Contact.lunaviatravel@gmail.com',
  hours:{fr:'Contactez l’agence pour les horaires.',ar:'اتصل بالوكالة لمعرفة أوقات العمل.'}
 };
-export const emptyContent=():SiteContent=>({version:1,revision:'initial',menu:menuDefaults.map(item=>({...item})),prices:{},images:{},gallery:[],texts:{},destinations:null,contact:structuredClone(contactDefaults)});
+export const emptyContent=():SiteContent=>({version:1,revision:'initial',menu:menuDefaults.map(item=>({...item})),prices:{},images:{},gallery:[],texts:{},destinations:null,contact:structuredClone(contactDefaults),news:null});
 const asset=/^\/content\/images\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const bundledImage=/^\/images\/[a-zA-Z0-9._-]+\.(?:jpg|png|webp)$/;
 const draftImage=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -70,6 +83,7 @@ export const isImageSource=(src:unknown,draft=false)=>isAsset(src,draft)||(typeo
 const string=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=max;
 const editable=(v:unknown,max:number,required:boolean)=>typeof v==='string'&&v.trim().length<=max&&(!required||v.trim().length>0);
 const phone=(v:unknown,optional=false)=>typeof v==='string'&&(optional&&v.trim()===''||/^\+[1-9](?:[ .-]?\d){7,14}$/.test(v.trim())&&v.replace(/\D/g,'').length<=15);
+const safeNewsSource=(value:string)=>{if(!value.trim())return true;try{const url=new URL(value);return url.protocol==='https:'&&!!url.hostname&&!url.username&&!url.password;}catch{return false;}};
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const categories=new Set(['sahara','culture','adventure','spirituel','sea']);
 const icons=new Set(['sun','compass','spark','kaaba']);
@@ -78,6 +92,22 @@ export function parseContent(value:unknown,draft=false):SiteContent {
  const v=value as Record<string,unknown>,result=emptyContent();
  if(v.version!==1||typeof v.revision!=='string'||!/^[a-zA-Z0-9-]{1,64}$/.test(v.revision))throw Error('Version de contenu invalide.');
  result.revision=v.revision;
+ if(v.news!==undefined&&v.news!==null){
+  if(!Array.isArray(v.news)||v.news.length>20)throw Error('Actualités invalides.');
+  const ids=new Set<string>();
+  result.news=v.news.map((entry:unknown)=>{
+   const n=entry as NewsEntry,required=!draft&&n?.visible;
+   if(!n||typeof n.id!=='string'||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n.id)||n.id.length>60||ids.has(n.id)||
+      !editable(n.kind,80,required)||!editable(n.kindAr,80,required)||!editable(n.fr,160,required)||!editable(n.ar,160,required)||
+      !editable(n.when,160,required)||!editable(n.whenAr,160,required)||!editable(n.desc,1200,required)||!editable(n.descAr,1200,required)||
+      typeof n.source!=='string'||n.source.length>500||!safeNewsSource(n.source)||
+      !isImageSource(n.image,draft)||typeof n.visible!=='boolean'||typeof n.featured!=='boolean')
+    throw Error('Actualité invalide : '+(n?.id??''));
+   ids.add(n.id);
+   return {id:n.id,kind:n.kind.trim(),kindAr:n.kindAr.trim(),fr:n.fr.trim(),ar:n.ar.trim(),when:n.when.trim(),whenAr:n.whenAr.trim(),
+    desc:n.desc.trim(),descAr:n.descAr.trim(),source:n.source.trim(),image:n.image,visible:n.visible,featured:n.featured};
+  });
+ }
  if(v.contact!==undefined){
   const c=v.contact as ContactSettings;
   if(!c||typeof c!=='object'||Array.isArray(c)||!phone(c.phonePrimary)||!phone(c.phoneSecondary,true)||

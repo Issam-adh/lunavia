@@ -1,5 +1,5 @@
 import { Injectable, signal, effect, computed, Directive, ElementRef, afterNextRender, OnDestroy } from '@angular/core';
-import { emptyContent, menuPaths, parseContent, type SiteContent } from './site-content';
+import { defaultNews, emptyContent, menuPaths, parseContent, type SiteContent } from './site-content';
 export type Lang = 'fr' | 'ar';
 export interface Trip {
  slug: string; name: string; nameAr: string; country: string; countryAr: string;
@@ -29,6 +29,10 @@ export class TravelStore {
  menuLabel(id:string){const item=this.siteContent().menu.find(entry=>entry.id===id);return item?.[this.lang()]||'';}
  menuVisible(id:string){return this.siteContent().menu.some(item=>item.id===id&&item.visible);}
  galleryFor(trip:string){return this.siteContent().gallery.filter(item=>item.trip===trip);}
+ readonly news=computed(()=>{
+  const entries=this.siteContent().news??defaultNews();
+  return entries.filter(item=>item.visible);
+ });
  private readonly activeTrips=computed<Trip[]>(()=>{
   const entries=this.siteContent().destinations;
   return entries===null?this.defaultTrips:entries.filter(item=>item.visible);

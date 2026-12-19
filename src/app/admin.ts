@@ -1,7 +1,8 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import bcrypt from 'bcryptjs';
 import { TravelStore } from './store';
-import { emptyContent, imageSlots, isAsset, isImageSource, menuDefaults, parseContent, priceSlots, type DestinationEntry, type GalleryImage, type SiteContent } from './site-content';
+import { defaultNews, emptyContent, imageSlots, isAsset, isImageSource, menuDefaults, parseContent, priceSlots, type DestinationEntry, type GalleryImage, type NewsEntry, type SiteContent } from './site-content';
 
 type CatalogRow={id:string;fr:string;ar:string;groups:string[]};
 type DraftRecord={id:'draft';baseRevision:string;content:SiteContent};
@@ -54,12 +55,16 @@ export class AdminComponent implements OnInit {
  readonly categories=this.s.categories.filter(c=>c.id!=='all');
  readonly content=signal<SiteContent>(emptyContent());readonly catalog=signal<CatalogRow[]>([]);
  readonly destinations=computed<DestinationEntry[]>(()=>this.content().destinations??this.s.defaultTrips.map(t=>({...structuredClone(t),visible:true,featured:['tozeur-sahara','istanbul','sidi-bou-said','omra'].includes(t.slug)})));
+ readonly news=computed<NewsEntry[]>(()=>this.content().news??defaultNews());
  readonly priceOptions=computed(()=>[...this.destinations().map(d=>({key:'trip:'+d.slug,label:d.name})),...this.priceSlots]);
  readonly selectedSlug=signal('tozeur-sahara');
  readonly selectedDestination=computed(()=>this.destinations().find(d=>d.slug===this.selectedSlug()));
  newName='';newNameAr='';newCountry='';newCountryAr='';
+ newNewsTitle='';newNewsTitleAr='';
  readonly search=signal('');readonly section=signal('all');readonly busy=signal(false);
  readonly message=signal('');readonly error=signal(false);
+ readonly passwordBusy=signal(false);readonly passwordMessage=signal('');
+ oldPassword='';newPassword='';confirmPassword='';
  readonly sections=computed(()=>[...new Set(this.catalog().flatMap(row=>row.groups))]);
  readonly visibleTexts=computed(()=>this.catalog().filter(row=>(this.section()==='all'||row.groups.includes(this.section()))&&
   (!this.search().trim()||[row.fr,row.ar,this.content().texts[row.id]?.fr,this.content().texts[row.id]?.ar]
@@ -83,6 +88,7 @@ export class AdminComponent implements OnInit {
  private notice(text:string,error=false){this.message.set(text);this.error.set(error);}
  private change(update:(value:SiteContent)=>void){const value=structuredClone(this.content());update(value);this.content.set(value);this.notice('Modifications non publiées. Enregistrez le brouillon ou publiez.');}
  private ensureDestinations(value:SiteContent){value.destinations??=structuredClone(this.destinations());return value.destinations;}
+ private ensureNews(value:SiteContent){value.news??=structuredClone(this.news());return value.news;}
  private slug(name:string){return name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60).replace(/-$/,'');}
  addDestination(){
   const name=this.newName.trim(),nameAr=this.newNameAr.trim(),country=this.newCountry.trim(),countryAr=this.newCountryAr.trim();
@@ -126,6 +132,44 @@ export class AdminComponent implements OnInit {
  priceValue(key:string,lang:'fr'|'ar'){return this.content().prices[key]?.[lang]??'';}
  priceChange(key:string,lang:'fr'|'ar',value:string){this.change(d=>{d.prices[key]??={fr:'',ar:''};d.prices[key][lang]=value;});}
  clearPrice(key:string){this.change(d=>{delete d.prices[key];});}
+ addNews(){
+  if(!this.newNewsTitle.trim()||!this.newNewsTitleAr.trim()){this.notice('Indiquez le titre en français et en arabe.',true);return;}
+  if(this.news().length>=20){this.notice('Limite de 20 actualités atteinte.',true);return;}
+  const entry:NewsEntry={id:crypto.randomUUID().replaceAll('-',''),kind:'',kindAr:'',fr:this.newNewsTitle.trim(),ar:this.newNewsTitleAr.trim(),
+   when:'',whenAr:'',desc:'',descAr:'',source:'',image:'/images/tozeur.webp',visible:false,featured:false};
+  this.change(d=>{this.ensureNews(d).push(entry);});this.newNewsTitle='';this.newNewsTitleAr='';
+  this.notice('Actualité créée et masquée. Complétez les deux langues avant de la rendre visible.');
+ }
+ newsChange(id:string,field:keyof NewsEntry,value:string|boolean){this.change(d=>{
+  const item=this.ensureNews(d).find(n=>n.id===id);if(item)(item as unknown as Record<string,unknown>)[field]=value;
+ });}
+ async newsImage(id:string,file:File|undefined){if(!file)return;
+  try{const src=await toDataUrl(file);this.newsChange(id,'image',src);}catch(e){this.notice(this.reason(e),true);}}
+ moveNews(id:string,delta:number){const index=this.news().findIndex(n=>n.id===id),next=index+delta;
+  if(index<0||next<0||next>=this.news().length)return;
+  this.change(d=>{const entries=this.ensureNews(d),[item]=entries.splice(index,1);entries.splice(next,0,item);});
+ }
+ removeNews(id:string){const entry=this.news().find(item=>item.id===id);if(!entry||!confirm(`Supprimer « ${entry.fr} » ?`))return;
+  this.change(d=>{d.news=this.ensureNews(d).filter(item=>item.id!==id);});}
+ async changePassword(){
+  if(this.passwordBusy())return;
+  if(this.newPassword.length<12||this.newPassword.length>128||this.newPassword===this.oldPassword||this.newPassword!==this.confirmPassword){
+   this.passwordMessage.set('Choisissez un nouveau mot de passe différent, de 12 à 128 caractères, et confirmez-le.');return;
+  }
+  if(!this.oldPassword){this.passwordMessage.set('Indiquez le mot de passe actuel.');return;}
+  this.passwordBusy.set(true);this.passwordMessage.set('Mise à jour du mot de passe…');
+  try{
+   const hash=await bcrypt.hash(this.newPassword,12);
+   const bytes=new TextEncoder().encode('admin:'+this.oldPassword);
+   let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+   const response=await fetch('/admin/publish/password',{method:'PUT',credentials:'same-origin',
+    headers:{Authorization:'Basic '+btoa(binary),'Content-Type':'text/plain; charset=utf-8'},body:'admin:'+hash+'\n'});
+   if(!response.ok)throw Error('Changement refusé (HTTP '+response.status+'). Vérifiez le mot de passe actuel et la configuration du VPS.');
+   this.passwordMessage.set('Mot de passe modifié. À la prochaine demande de connexion, utilisez admin et le nouveau mot de passe.');
+   this.oldPassword='';this.newPassword='';this.confirmPassword='';
+  }catch(e){this.passwordMessage.set(this.reason(e));}
+  finally{this.passwordBusy.set(false);}
+ }
  contactChange(field:'phonePrimary'|'phoneSecondary'|'whatsappNumber'|'email',value:string){this.change(d=>{d.contact[field]=value;});}
  hoursChange(lang:'fr'|'ar',value:string){this.change(d=>{d.contact.hours[lang]=value;});}
  imageUrl(key:string,fallback:string){return this.content().images[key]||fallback;}
@@ -188,6 +232,7 @@ export class AdminComponent implements OnInit {
    for(const key of Object.keys(ready.images))ready.images[key]=await upload(ready.images[key]);
    for(const item of ready.gallery)item.src=await upload(item.src);
    for(const item of ready.destinations??[])item.image=await upload(item.image);
+   for(const item of ready.news??[])item.image=await upload(item.image);
    ready.revision=crypto.randomUUID();parseContent(ready);
    this.notice('Publication du contenu en cours…');
    const response=await fetch('/admin/publish/site.json',{method:'PUT',headers:{'Content-Type':'application/json'},

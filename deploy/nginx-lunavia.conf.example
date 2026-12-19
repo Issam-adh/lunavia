@@ -1,4 +1,4 @@
-# Replace the domain, certificate paths and editor password-file path.
+# Replace the domain and certificate paths. Keep the editor password file outside the public web root.
 # Requires Nginx with http_dav_module (nginx -V).
 server {
     listen 80;
@@ -28,13 +28,13 @@ server {
     location = /admin { return 301 /admin/; }
     location /admin/ {
         auth_basic "Lunavia editor";
-        auth_basic_user_file /etc/nginx/lunavia-editors.htpasswd;
+        auth_basic_user_file /var/lib/lunavia-auth/editors.htpasswd;
         add_header Cache-Control "no-store" always;
         try_files $uri $uri/ /admin/index.html;
     }
     location = /admin/publish/site.json {
         auth_basic "Lunavia editor";
-        auth_basic_user_file /etc/nginx/lunavia-editors.htpasswd;
+        auth_basic_user_file /var/lib/lunavia-auth/editors.htpasswd;
         rewrite ^ /content/site.json break;
         dav_methods PUT;
         dav_access user:rw group:r all:r;
@@ -42,10 +42,21 @@ server {
     }
     location ~ "^/admin/publish/images/[a-f0-9]{32}\.(jpg|png|webp)$" {
         auth_basic "Lunavia editor";
-        auth_basic_user_file /etc/nginx/lunavia-editors.htpasswd;
+        auth_basic_user_file /var/lib/lunavia-auth/editors.htpasswd;
         rewrite ^/admin/publish/images/(.*)$ /content/images/$1 break;
         dav_methods PUT;
         dav_access user:rw group:r all:r;
+        limit_except PUT { deny all; }
+    }
+    # Authenticated WebDAV replacement of the password file. Never expose it via GET.
+    location = /admin/publish/password {
+        auth_basic "Lunavia editor";
+        auth_basic_user_file /var/lib/lunavia-auth/editors.htpasswd;
+        root /var/lib/lunavia-auth;
+        rewrite ^ /editors.htpasswd break;
+        client_max_body_size 1k;
+        dav_methods PUT;
+        dav_access user:rw;
         limit_except PUT { deny all; }
     }
     location / { try_files $uri $uri/ /index.html; }
